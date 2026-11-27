@@ -1,5 +1,5 @@
 @echo off
-title ZeroText - Visual Galaxy & Semantic Search
+title ZeroText - Visual Galaxy and Semantic Search
 echo ========================================================
 echo   Starting ZeroText Multimodal Visual Galaxy App...
 echo ========================================================

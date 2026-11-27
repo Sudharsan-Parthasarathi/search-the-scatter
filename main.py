@@ -143,7 +143,7 @@ def ensure_port_available(port: int, host: str = "127.0.0.1") -> int:
     return port
 
 
-def run_server(host: str = "127.0.0.1", port: int = 8080, open_browser: bool = True):
+def run_server(host: str = "127.0.0.1", port: int = 8000, open_browser: bool = True):
     import uvicorn
     from server import app
 
@@ -166,7 +166,7 @@ def run_server(host: str = "127.0.0.1", port: int = 8080, open_browser: bool = T
 def main():
     parser = argparse.ArgumentParser(description="ZERO-TEXT 2.0 Visual Galaxy & Search System")
     parser.add_argument("--host", default="127.0.0.1", help="Host interface (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8080, help="Port to listen on (default: 8080)")
+    parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default: 8000)")
     parser.add_argument("--no-browser", action="store_true", help="Do not open browser automatically")
     parser.add_argument("--legacy-gui", action="store_true", help="Launch classic Tkinter desktop GUI")
 

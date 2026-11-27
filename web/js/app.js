@@ -250,21 +250,60 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------
+  // DYNAMIC BACKEND ENDPOINT DISCOVERY & RESOLUTION
+  // -------------------------------------------------------------
+  let apiBaseUrl = '';
+
+  function apiUrl(path) {
+    if (!path.startsWith('/')) path = '/' + path;
+    return (apiBaseUrl ? apiBaseUrl : '') + path;
+  }
+
+  async function resolveWorkingBackend() {
+    // Try current origin first (if loaded over HTTP/HTTPS)
+    const originsToTest = [];
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      originsToTest.push('');
+    }
+    // Also test common local server addresses
+    originsToTest.push('http://127.0.0.1:8000', 'http://127.0.0.1:8080', 'http://localhost:8000', 'http://localhost:8080');
+
+    for (const base of originsToTest) {
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 1200);
+        const res = await fetch(`${base}/api/status`, { signal: controller.signal });
+        clearTimeout(tid);
+        if (res.ok) {
+          apiBaseUrl = base;
+          console.log(`[ZeroText] Connected to backend at: ${base || window.location.origin}`);
+          return base;
+        }
+      } catch (e) {
+        // Continue trying next
+      }
+    }
+    return '';
+  }
+
+  // -------------------------------------------------------------
   // DATA FETCHING & SYNCHRONIZATION
   // -------------------------------------------------------------
-  async function loadInitialData(retries = 6, delay = 1200) {
+  async function loadInitialData(retries = 10, delay = 1200) {
     for (let attempt = 1; attempt <= retries; attempt++) {
       try {
+        await resolveWorkingBackend();
+
         const [statusRes, imagesRes, vocabRes] = await Promise.all([
-          fetch('/api/status').then(r => {
+          fetch(apiUrl('/api/status')).then(r => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.json();
           }),
-          fetch('/api/images').then(r => {
+          fetch(apiUrl('/api/images')).then(r => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.json();
           }),
-          fetch('/api/vocabulary').then(r => r.json()).catch(() => ({ chips: [] })),
+          fetch(apiUrl('/api/vocabulary')).then(r => r.json()).catch(() => ({ chips: [] })),
         ]);
 
         updateStats(statusRes);
@@ -504,7 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.innerHTML = `
         <div class="card-img-wrap">
-          <img class="card-img" src="/api/image/${encodeURIComponent(item.filename)}" loading="lazy" alt="${item.filename}" />
+          <img class="card-img" src="${apiUrl('/api/image/')}${encodeURIComponent(item.filename)}" loading="lazy" alt="${item.filename}" />
           <span class="card-cluster-badge" style="background:${clusterColor}">${clusterLabel}</span>
           ${scorePct !== null ? `<span class="card-score-badge">${scorePct}%</span>` : ''}
           ${item.has_text || (item.full_text && item.full_text.trim()) ? '<span class="card-ocr-tag">OCR</span>' : ''}
@@ -770,7 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cluster: item.cluster ?? -1,
       };
 
-      const res = await fetch('/api/feedback', {
+      const res = await fetch(apiUrl('/api/feedback'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -917,7 +956,7 @@ document.addEventListener('DOMContentLoaded', () => {
       el.deleteConfirmBtn.disabled = true;
       el.deleteConfirmBtn.textContent = 'Deleting...';
       try {
-        const resp = await fetch(`/api/image/${encodeURIComponent(item.filename)}`, {
+        const resp = await fetch(apiUrl(`/api/image/${encodeURIComponent(item.filename)}`), {
           method: 'DELETE',
         });
         if (!resp.ok) {
@@ -1037,7 +1076,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const res = await fetch('/api/search/hybrid', {
+      const res = await fetch(apiUrl('/api/search/hybrid'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1252,7 +1291,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   async function searchByColor(hexCode) {
     try {
-      const res = await fetch('/api/search/color', {
+      const res = await fetch(apiUrl('/api/search/color'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hex: hexCode }),
@@ -1277,7 +1316,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function searchSimilar(filename) {
     try {
-      const res = await fetch('/api/search/similar', {
+      const res = await fetch(apiUrl('/api/search/similar'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename }),
@@ -1399,7 +1438,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isCanvas = sketchStudio.hasDrawnOverUpload || !sketchStudio.hasUploadedImage;
     el.btnSearchSketch.textContent = 'Analyzing sketch…';
     try {
-      const res = await fetch('/api/search/sketch', {
+      const res = await fetch(apiUrl('/api/search/sketch'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1555,7 +1594,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reader.onload = async evt => {
       const dataUrl = evt.target.result;
       try {
-        const res = await fetch('/api/search/image_probe', {
+        const res = await fetch(apiUrl('/api/search/image_probe'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1648,7 +1687,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function openBenchmarkModal() {
     if (!modalBenchmark) return;
     modalBenchmark.style.display = 'flex';
-    fetch('/api/benchmark')
+    fetch(apiUrl('/api/benchmark'))
       .then(res => res.json())
       .then(data => {
         if (!data || data.status === 'not_run') return;
@@ -1790,7 +1829,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fileItems.push({ filename: f.name, data: dataUrl });
       }
 
-      const res = await fetch('/api/index/upload', {
+      const res = await fetch(apiUrl('/api/index/upload'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ files: fileItems }),
@@ -1807,7 +1846,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.btnBrowseDir.addEventListener('click', async () => {
       try {
         showToast('Opening folder selection dialog...');
-        const res = await fetch('/api/browse/folder', { method: 'POST' });
+        const res = await fetch(apiUrl('/api/browse/folder'), { method: 'POST' });
         const data = await res.json();
         if (data.status === 'ok' && data.directory) {
           el.dirInput.value = data.directory;
@@ -1831,7 +1870,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     startProgressTracker();
     try {
-      const res = await fetch('/api/index/directory', {
+      const res = await fetch(apiUrl('/api/index/directory'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ directory_path: dirPath }),
@@ -1848,7 +1887,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.progressContainer.style.display = 'flex';
     const pollTimer = setInterval(async () => {
       try {
-        const res = await fetch('/api/index/status');
+        const res = await fetch(apiUrl('/api/index/status'));
         const s = await res.json();
 
         el.progressFill.style.width = `${s.progress}%`;
@@ -1882,7 +1921,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.btnRecluster.addEventListener('click', async () => {
       el.btnRecluster.textContent = 'Re-clustering…';
       try {
-        const res = await fetch('/api/recluster', { method: 'POST' });
+        const res = await fetch(apiUrl('/api/recluster'), { method: 'POST' });
         await res.json();
         showToast('Reclustering complete!');
         await loadInitialData();
