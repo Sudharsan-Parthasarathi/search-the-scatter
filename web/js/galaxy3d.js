@@ -478,10 +478,13 @@ class Galaxy3D {
       }
 
       // Floating Cluster Centroid Label Billboard Sprite
-      const labelSprite = this.makeClusterLabelSprite(`Cluster ${cId}`, clusterColor);
-      labelSprite.position.set(cx, cy + maxDist * 0.55 + 12, cz);
-      this.galaxyGroup.add(labelSprite);
-      this.nebulaMeshes.push(labelSprite);
+      try {
+        const labelSprite = this.makeClusterLabelSprite(`Cluster ${cId}`, clusterColor);
+        labelSprite.position.set(cx, cy + maxDist * 0.55 + 12, cz);
+        this.galaxyGroup.add(labelSprite);
+      } catch (labelErr) {
+        console.warn('Could not render cluster billboard label:', labelErr);
+      }
     });
   }
 
@@ -492,13 +495,17 @@ class Galaxy3D {
     canvas.height = 64;
     const ctx = canvas.getContext('2d');
     
-    // Background capsule for contrast
-    ctx.fillStyle = 'rgba(10, 15, 29, 0.75)';
-    ctx.beginPath();
-    ctx.roundRect(16, 12, 224, 40, 20);
-    ctx.fill();
+    // Background capsule for contrast (with safe fallback for older browsers)
+    ctx.fillStyle = 'rgba(10, 15, 29, 0.82)';
     ctx.strokeStyle = color || '#70e1d1';
     ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(16, 12, 224, 40, 20);
+    } else {
+      ctx.rect(16, 12, 224, 40);
+    }
+    ctx.fill();
     ctx.stroke();
 
     // Text label

@@ -307,15 +307,21 @@ document.addEventListener('DOMContentLoaded', () => {
           fetch(apiUrl('/api/vocabulary')).then(r => r.json()).catch(() => ({ chips: [] })),
         ]);
 
-        updateStats(statusRes);
-        state.allImages = imagesRes;
-        state.displayedImages = [...imagesRes];
-        state.smartVocab = (vocabRes && vocabRes.chips) ? vocabRes.chips : [];
-
         if (el.loadingBanner) el.loadingBanner.style.display = 'none';
-        buildClusterPills();
-        renderSmartVocabChips();
-        updateAllViews();
+
+        try {
+          updateStats(statusRes);
+          state.allImages = imagesRes || [];
+          state.displayedImages = [...(imagesRes || [])];
+          state.smartVocab = (vocabRes && vocabRes.chips) ? vocabRes.chips : [];
+
+          buildClusterPills();
+          renderSmartVocabChips();
+          updateAllViews();
+        } catch (renderErr) {
+          console.error('[ZeroText] UI initial render notice:', renderErr);
+        }
+
         return;
       } catch (err) {
         console.warn(`[ZeroText] Backend connection attempt ${attempt}/${retries} failed:`, err);
