@@ -1,6 +1,8 @@
 @echo off
-title ZERO-TEXT 2.0 Visual Galaxy & Search System
-echo Starting ZERO-TEXT 2.0...
+title ZeroText - Visual Galaxy & Semantic Search
+echo ========================================================
+echo   Starting ZeroText Multimodal Visual Galaxy App...
+echo ========================================================
 cd /d "%~dp0"
 set OMP_NUM_THREADS=1
 set MKL_NUM_THREADS=1
