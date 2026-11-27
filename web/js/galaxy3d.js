@@ -320,11 +320,12 @@ class Galaxy3D {
       const haloMat = new THREE.MeshBasicMaterial({
         color: isSelected ? 0x70e1d1 : colorHex,
         transparent: true,
-        opacity: isSelected ? 0.85 : (isTopMatch ? 0.6 : (isDimmed ? 0.08 : 0.25)),
+        opacity: isSelected ? 0.85 : (isTopMatch ? 0.6 : 0.0),
         side: THREE.DoubleSide,
       });
       const halo = new THREE.Mesh(haloGeo, haloMat);
       halo.lookAt(this.threeCamera.position);
+      halo.visible = isSelected || isTopMatch;
       mesh.add(halo);
       mesh.userData.haloMesh = halo;
 
@@ -445,14 +446,14 @@ class Galaxy3D {
       const clusterColor = items[0].cluster_color || '#4cc9f0';
       const colorHex = parseInt(clusterColor.replace('#', '0x'), 16);
 
-      // Create overlapping volumetric nebula clouds
+      // Create overlapping volumetric nebula clouds (subtle atmospheric glow)
       const puffCount = Math.min(3, Math.max(2, Math.floor(items.length / 3) + 1));
       for (let p = 0; p < puffCount; p++) {
         const mat = new THREE.MeshBasicMaterial({
           map: texture,
           color: colorHex,
           transparent: true,
-          opacity: 0.12 + (p === 0 ? 0.05 : 0),
+          opacity: 0.04 + (p === 0 ? 0.02 : 0),
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           side: THREE.DoubleSide
@@ -475,7 +476,48 @@ class Galaxy3D {
         this.galaxyGroup.add(mesh);
         this.nebulaMeshes.push(mesh);
       }
+
+      // Floating Cluster Centroid Label Billboard Sprite
+      const labelSprite = this.makeClusterLabelSprite(`Cluster ${cId}`, clusterColor);
+      labelSprite.position.set(cx, cy + maxDist * 0.55 + 12, cz);
+      this.galaxyGroup.add(labelSprite);
+      this.nebulaMeshes.push(labelSprite);
     });
+  }
+
+  makeClusterLabelSprite(text, color) {
+    const THREE = window.THREE;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    
+    // Background capsule for contrast
+    ctx.fillStyle = 'rgba(10, 15, 29, 0.75)';
+    ctx.beginPath();
+    ctx.roundRect(16, 12, 224, 40, 20);
+    ctx.fill();
+    ctx.strokeStyle = color || '#70e1d1';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Text label
+    ctx.font = '600 20px Inter, system-ui, sans-serif';
+    ctx.fillStyle = color || '#70e1d1';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 32);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false
+    });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.scale.set(64, 16, 1);
+    return sprite;
   }
 
   buildConstellationLines() {
@@ -714,6 +756,13 @@ class Galaxy3D {
     });
 
     this.canvas.addEventListener('mouseleave', () => {
+      if (this._hoveredNodeMesh && this._hoveredNodeMesh.userData && this._hoveredNodeMesh.userData.haloMesh) {
+        const prevIsSelected = this.selectedItem && this.selectedItem.filename === this._hoveredNodeMesh.userData.item.filename;
+        const prevIsTopMatch = (this._hoveredNodeMesh.userData.item.final || 0) > 0.4;
+        this._hoveredNodeMesh.userData.haloMesh.visible = prevIsSelected || prevIsTopMatch;
+        this._hoveredNodeMesh.userData.haloMesh.material.opacity = prevIsSelected ? 0.85 : (prevIsTopMatch ? 0.6 : 0.0);
+        this._hoveredNodeMesh = null;
+      }
       if (this.options.onHover) {
         this.options.onHover(null, 0, 0);
       }
@@ -726,6 +775,7 @@ class Galaxy3D {
     const mouseY = e.clientY - rect.top;
 
     let hitItem = null;
+    let hitMesh = null;
 
     if (this.useThree && this.raycaster && this.threeNodes.length) {
       this.mouseVec.x = (mouseX / this.width) * 2 - 1;
@@ -735,7 +785,10 @@ class Galaxy3D {
       if (intersects.length > 0) {
         let obj = intersects[0].object;
         while (obj && !obj.userData.item) obj = obj.parent;
-        if (obj && obj.userData.item) hitItem = obj.userData.item;
+        if (obj && obj.userData.item) {
+          hitItem = obj.userData.item;
+          hitMesh = obj;
+        }
       }
     } else if (this.fallbackProjected) {
       const centerX = this.width / 2;
@@ -746,6 +799,22 @@ class Galaxy3D {
         if (ddx * ddx + ddy * ddy < 28 * 28) {
           hitItem = p;
           break;
+        }
+      }
+    }
+
+    if (this.useThree) {
+      if (hitMesh !== this._hoveredNodeMesh) {
+        if (this._hoveredNodeMesh && this._hoveredNodeMesh.userData && this._hoveredNodeMesh.userData.haloMesh) {
+          const prevIsSelected = this.selectedItem && this.selectedItem.filename === this._hoveredNodeMesh.userData.item.filename;
+          const prevIsTopMatch = (this._hoveredNodeMesh.userData.item.final || 0) > 0.4;
+          this._hoveredNodeMesh.userData.haloMesh.visible = prevIsSelected || prevIsTopMatch;
+          this._hoveredNodeMesh.userData.haloMesh.material.opacity = prevIsSelected ? 0.85 : (prevIsTopMatch ? 0.6 : 0.0);
+        }
+        this._hoveredNodeMesh = hitMesh;
+        if (hitMesh && hitMesh.userData && hitMesh.userData.haloMesh) {
+          hitMesh.userData.haloMesh.visible = true;
+          hitMesh.userData.haloMesh.material.opacity = 0.85;
         }
       }
     }

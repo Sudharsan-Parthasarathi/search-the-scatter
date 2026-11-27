@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZeroText | 3D Visual Galaxy & Multimodal Explorer</title>
+  <title>ZeroText | Multimodal Visual Galaxy & Semantic Discovery Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/styles.css?v=2.6">
-<link rel="stylesheet" href="/static/css/tour.css?v=1.0">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2370e1d1'/></svg>">
-  <!-- Three.js CDN with graceful offline fallback built into Galaxy3D -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=3.0">
+  <link rel="stylesheet" href="/static/css/tour.css?v=1.0">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300f5d4'/></svg>">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
@@ -32,82 +31,108 @@
     <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
   </div>
 
-<!-- ============================================================
-       TOP NAVBAR & BRANDING
+  <!-- ============================================================
+       TOP HEADER NAVIGATION BAR
        ============================================================ -->
   <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 2a10 10 0 0 0-7.07 17.07l1.41-1.41A8 8 0 1 1 12 20v2a10 10 0 0 0 0-20z" />
-          <circle cx="19" cy="5" r="2" />
-          <circle cx="5" cy="19" r="2" />
-        </svg>
+    <!-- Left: Brand Logo & System Telemetry -->
+    <div class="header-left">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2a10 10 0 0 0-7.07 17.07l1.41-1.41A8 8 0 1 1 12 20v2a10 10 0 0 0 0-20z" />
+            <circle cx="19" cy="5" r="2" />
+            <circle cx="5" cy="19" r="2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">ZeroText</span>
+          <span class="brand-version">3.0</span>
+        </div>
       </div>
-      <div>
-        <div class="brand-title">ZeroText</div>
+
+      <div class="header-stats" aria-label="Dataset Statistics">
+        <div class="stat-badge" title="Total indexed visual vectors">
+          <span class="stat-dot"></span>
+          <strong id="stat-total">0</strong> <span class="stat-unit">images</span>
+        </div>
+        <div class="stat-badge" title="HDBSCAN semantic manifolds">
+          <span class="stat-dot cluster-dot"></span>
+          <strong id="stat-clusters">0</strong> <span class="stat-unit">clusters</span>
+        </div>
+        <div class="stat-badge" title="Images with RapidOCR text detected">
+          <span class="stat-dot ocr-dot"></span>
+          <strong id="stat-text">0</strong> <span class="stat-unit">OCR</span>
+        </div>
       </div>
-      <span class="brand-badge">2.0 Visual Galaxy</span>
     </div>
 
-    <!-- Live Stat Badges -->
-    <div class="header-stats">
-      <div class="stat-pill" title="Total Indexed Images">
-        <span>Images:</span> <strong id="stat-total">0</strong>
-      </div>
-      <div class="stat-pill" title="HDBSCAN Discovered Clusters">
-        <span>Clusters:</span> <strong id="stat-clusters">0</strong>
-      </div>
-      <div class="stat-pill" title="Images with OCR Detected Text">
-        <span>OCR Active:</span> <strong id="stat-text">0</strong>
-      </div>
-    </div>
+    <!-- Center: Primary View Segmented Control -->
+    <nav class="view-segmented-control" role="tablist" aria-label="Workspace views">
+      <button class="view-tab-btn active" id="tab-galaxy3d" role="tab" aria-selected="true" title="Interactive 3D WebGL Galaxy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>3D Galaxy</span>
+      </button>
+      <button class="view-tab-btn" id="tab-galaxy2d" role="tab" aria-selected="false" title="2D UMAP Semantic Star Map">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span>2D Map</span>
+      </button>
+      <button class="view-tab-btn" id="tab-grid" role="tab" aria-selected="false" title="Structured Gallery Grid">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Gallery</span>
+      </button>
+    </nav>
 
-    <!-- View Mode Switcher -->
-    <div class="view-tabs">
-      <button class="view-tab-btn active" id="tab-galaxy3d" title="3D WebGL Cosmic Galaxy">
-        <span>🪐</span> 3D Galaxy
-      </button>
-      <button class="view-tab-btn" id="tab-galaxy2d" title="2D UMAP Semantic Star Map">
-        <span>🗺️</span> 2D Star Map
-      </button>
-      <button class="view-tab-btn" id="tab-grid" title="Card Gallery Grid">
-        <span>🗂️</span> Gallery Grid
-      </button>
-</div>
-
-    <!-- Actions -->
+    <!-- Right: Tool Group & Main Action -->
     <div class="header-actions">
-      <button class="btn btn-tour-pulse" id="btn-start-tour" title="Launch Interactive Presentation Tour">
-        <span>🎓</span> Demo Tour
+      <div class="tool-group">
+        <button class="btn btn-tool" id="btn-open-sketch" title="Sketch-to-image neural studio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 2 4 4-14 14H4v-4L18 2z"/></svg>
+          <span>Sketch</span>
+        </button>
+        <button class="btn btn-tool" id="btn-probe-trigger" title="Drop or choose an image to probe manifold coordinates" onclick="document.getElementById('probe-file-input').click()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          <span>Probe</span>
+        </button>
+      </div>
+
+      <button class="btn btn-primary" id="btn-open-add" title="Add images or scan local directories">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Add Images</span>
       </button>
-      <button class="btn" id="btn-tour-benchmark" title="View Quantized Benchmarks & 100k Scaling Report">
-        <span>📊</span> Benchmarks
-      </button>
-      <button class="btn" id="btn-toggle-search-bar" title="Toggle Search Bar on/off for full-screen 2D/3D visual galaxy exploration">
-        <span>🌌</span> Full Galaxy Mode
-      </button>
-      <button class="btn" id="btn-open-sketch" title="Draw a rough sketch to find visually similar images">
-        <span>✏️</span> Sketch Search
-      </button>
-      <button class="btn" id="btn-probe-trigger" title="Drop or choose an image to probe the 3D galaxy" onclick="document.getElementById('probe-file-input').click()">
-        <span>🛰️</span> Probe Image
-      </button>
-      <button class="btn btn-primary" id="btn-open-add" title="Add individual image files or scan entire folders">
-        <span>➕</span> Add Images / Folder
-      </button>
+
+      <!-- Overflow Dropdown Menu -->
+      <div class="dropdown" id="more-menu-wrap">
+        <button class="btn btn-icon" id="btn-more-menu" aria-label="More navigation options" aria-haspopup="true" aria-expanded="false" title="More options">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
+        </button>
+        <div class="dropdown-popover" id="more-menu-pane">
+          <button class="dropdown-item" id="btn-start-tour">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Interactive Demo Tour</span>
+          </button>
+          <button class="dropdown-item" id="btn-tour-benchmark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>System Benchmarks</span>
+          </button>
+          <button class="dropdown-item" id="btn-toggle-search-bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>Toggle Full Galaxy Mode</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
   <!-- ============================================================
-       SEARCH HUB & MULTI-MODAL CONTROLS
+       FLOATING HERO SEARCH HUB & MULTIMODAL TUNING
        ============================================================ -->
-  <section class="search-hub">
-    <div class="search-row">
-      <div class="search-box-wrap">
-        <span class="search-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+  <section class="hero-search-hub" id="hero-search-hub">
+    <div class="search-floating-bar" id="search-floating-bar">
+      <div class="search-input-wrapper">
+        <span class="search-lead-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -115,73 +140,95 @@
         <input
           type="text"
           id="search-input"
-          class="search-input"
-          placeholder="Search by semantic meaning, in-image OCR text, or dominant colour (e.g. 'blue machine learning', 'handwritten notes', 'rocket')..."
+          class="hero-search-input"
+          placeholder="Search by semantic meaning, in-image text, or dominant colour..."
           autocomplete="off"
+          spellcheck="false"
+          aria-label="Search visual galaxy"
         />
-        <button id="search-btn" class="btn btn-primary" style="padding:0 16px;border-radius:0 8px 8px 0;margin-left:-1px;flex-shrink:0" title="Search">🔍</button>
-        <button id="search-clear-btn" class="search-clear-btn" title="Clear query">✕</button>
+        <div class="search-shortcut-badge" title="Press / or Ctrl+K to search">
+          <kbd>/</kbd>
+        </div>
+        <button id="search-clear-btn" class="search-clear-btn" title="Clear query" aria-label="Clear query">✕</button>
       </div>
 
-      <button class="btn" id="weights-toggle-btn" title="Adjust hybrid scoring weights for CLIP, OCR, and Colour">
-        <span>⚖️</span> Weights
-      </button>
-    </div>
+      <div class="search-bar-actions">
+        <button class="btn btn-options-toggle" id="weights-toggle-btn" title="Search options, weights & Smart Vocab" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span class="options-text">Options</span>
+          <span class="preset-indicator-pill" id="decider-label">Auto</span>
+        </button>
 
-    <!-- IN-GALAXY SMART VOCAB SUGGESTIONS -->
-    <div class="smart-vocab-bar" id="smart-vocab-bar">
-      <div class="vocab-lead" title="Vocabulary present in your image catalog">
-        <span class="vocab-sparkle">✦</span>
-        <span class="vocab-label">Smart Vocab</span>
-      </div>
-      <div class="smart-vocab-track" id="smart-vocab-track">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-
-    <!-- AI Auto-Weight Decider & Preset Selectors -->
-    <div class="auto-decider-bar" id="auto-decider-bar">
-      <div class="decider-tag" id="decider-tag">
-        <span style="color:var(--accent-cyan);font-weight:700">✨ AI Decider:</span>
-        <strong id="decider-label" style="color:#ffd166">Auto Balancing</strong>
-        <span id="decider-reason" style="color:var(--text-muted);font-size:0.75rem;">(Intelligently analyzes query intent)</span>
-      </div>
-      <div class="preset-pills">
-        <button class="preset-pill active" data-preset="auto" id="preset-auto" title="Automatically decide weights based on query keywords">✨ Auto (Recommended)</button>
-        <button class="preset-pill" data-preset="semantic" title="75% CLIP, 15% OCR, 10% Colour">🧠 Semantic</button>
-        <button class="preset-pill" data-preset="ocr" title="65% OCR, 25% CLIP, 10% Colour">📝 Text / OCR</button>
-        <button class="preset-pill" data-preset="colour" title="75% Colour, 20% CLIP, 5% OCR">🎨 Colour Focus</button>
-        <button class="preset-pill" data-preset="balanced" title="50% CLIP, 30% OCR, 20% Colour">⚖️ Balanced</button>
+        <button id="search-btn" class="btn btn-primary search-submit-btn" title="Run search">
+          <span>Search</span>
+        </button>
       </div>
     </div>
 
-    <!-- Dynamic Tuning Sliders Drawer -->
-    <div class="weights-drawer" id="weights-drawer">
-      <div class="weight-item">
-        <label for="weight-clip">CLIP Meaning</label>
-        <input type="range" id="weight-clip" class="weight-slider" min="0" max="100" value="65" />
-        <span class="weight-val" id="val-clip">65%</span>
+    <!-- Collapsible Search Options Popover -->
+    <div class="search-options-drawer" id="weights-drawer">
+      <!-- AI Strategy Presets -->
+      <div class="options-card" id="auto-decider-bar">
+        <div class="options-card-header">
+          <span class="options-card-title">Ranking Strategy</span>
+          <span class="options-card-hint" id="decider-reason">Intelligently analyzes query intent</span>
+        </div>
+        <div class="preset-pills">
+          <button class="preset-pill active" data-preset="auto" id="preset-auto" title="Automatically decide weights based on query keywords">Auto Balancing</button>
+          <button class="preset-pill" data-preset="semantic" title="75% CLIP, 15% OCR, 10% Colour">Semantic</button>
+          <button class="preset-pill" data-preset="ocr" title="65% OCR, 25% CLIP, 10% Colour">Text / OCR</button>
+          <button class="preset-pill" data-preset="colour" title="75% Colour, 20% CLIP, 5% OCR">Colour Focus</button>
+          <button class="preset-pill" data-preset="balanced" title="50% CLIP, 30% OCR, 20% Colour">Balanced</button>
+        </div>
       </div>
-      <div class="weight-item">
-        <label for="weight-ocr">OCR In-Image Text</label>
-        <input type="range" id="weight-ocr" class="weight-slider" min="0" max="100" value="25" />
-        <span class="weight-val" id="val-ocr">25%</span>
+
+      <!-- Fine-Grained Weight Sliders -->
+      <div class="options-card">
+        <div class="options-card-header">
+          <span class="options-card-title">Hybrid Weights</span>
+          <span class="options-card-hint">Fine-tune score contribution</span>
+        </div>
+        <div class="weights-grid">
+          <div class="weight-control">
+            <div class="weight-label-row">
+              <label for="weight-clip">CLIP Semantic</label>
+              <span class="weight-val" id="val-clip">65%</span>
+            </div>
+            <input type="range" id="weight-clip" class="weight-slider" min="0" max="100" value="65" />
+          </div>
+          <div class="weight-control">
+            <div class="weight-label-row">
+              <label for="weight-ocr">RapidOCR Text</label>
+              <span class="weight-val" id="val-ocr">25%</span>
+            </div>
+            <input type="range" id="weight-ocr" class="weight-slider" min="0" max="100" value="25" />
+          </div>
+          <div class="weight-control">
+            <div class="weight-label-row">
+              <label for="weight-colour">Dominant Colour</label>
+              <span class="weight-val" id="val-colour">10%</span>
+            </div>
+            <input type="range" id="weight-colour" class="weight-slider" min="0" max="100" value="10" />
+          </div>
+        </div>
       </div>
-      <div class="weight-item">
-        <label for="weight-colour">Dominant Colour</label>
-        <input type="range" id="weight-colour" class="weight-slider" min="0" max="100" value="10" />
-        <span class="weight-val" id="val-colour">10%</span>
+
+      <!-- In-Galaxy Smart Vocab Suggestions -->
+      <div class="options-card" id="smart-vocab-bar">
+        <div class="options-card-header">
+          <span class="options-card-title">Smart Vocab Discovery</span>
+          <span class="options-card-hint">Extracted from catalog OCR and concepts</span>
+        </div>
+        <div class="smart-vocab-track" id="smart-vocab-track">
+          <!-- Rendered dynamically -->
+        </div>
       </div>
     </div>
 
-    <!-- Filter Pills & Query Insights -->
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-      <div class="search-filter-pills" id="cluster-pills">
-        <!-- Rendered dynamically -->
-      </div>
-      <div class="query-insights" id="query-insights"></div>
-    </div>
+    <!-- Active Query Insights Pill -->
+    <div class="query-insights-wrap" id="query-insights"></div>
   </section>
+
 
   <!-- ============================================================
        MAIN INTERACTIVE VIEWPORTS
@@ -190,14 +237,21 @@
 
     <!-- DRAG AND DROP PROBE HUD OVERLAY -->
     <div class="galaxy-drop-zone" id="galaxy-drop-zone">
-      <div class="drop-zone-content">
+      <div class="drop-zone-card">
         <div class="drop-zone-radar">
           <div class="radar-sweep"></div>
-          <span class="drop-icon">🛰️</span>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2" class="drop-icon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
         </div>
-        <h2 class="drop-title">DROP IMAGE TO PROBE GALAXY</h2>
-        <p class="drop-desc">Real-time CLIP visual embedding projection • Instant cluster positioning & neighbor spotlight</p>
-        <button class="btn btn-sm btn-primary" id="btn-browse-probe-file" style="margin-top:14px; pointer-events:auto;" onclick="document.getElementById('probe-file-input').click()">📁 Or Click to Choose File</button>
+        <h2 class="drop-title">Drop Image to Probe Galaxy</h2>
+        <p class="drop-desc">Project visual embeddings into high-dimensional space to reveal nearest cluster neighbors and cosine similarity</p>
+        <button class="btn btn-primary" id="btn-browse-probe-file" onclick="document.getElementById('probe-file-input').click()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <span>Browse Image File</span>
+        </button>
         <input type="file" id="probe-file-input" accept="image/*" style="display:none;" />
       </div>
     </div>
@@ -222,6 +276,35 @@
       <button class="btn btn-sm btn-dismiss-probe" id="btn-dismiss-probe" title="Dismiss Test Probe">✕ Dismiss Probe</button>
     </div>
 
+
+    <!-- FLOATING CLUSTER LEGEND & FILTER PANEL -->
+    <aside class="cluster-legend-panel" id="cluster-legend-panel" aria-label="Cluster legend and filters">
+      <div class="legend-header">
+        <span class="legend-title">Clusters & Manifolds</span>
+        <button class="btn-toggle-legend" id="btn-toggle-legend" title="Collapse legend" aria-label="Toggle cluster legend">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <div class="search-filter-pills" id="cluster-pills">
+        <!-- Rendered dynamically -->
+      </div>
+    </aside>
+
+    <!-- FLOATING RANKED RESULTS CAROUSEL / STRIP -->
+    <section class="results-dock" id="results-dock" style="display: none;" aria-label="Search results carousel">
+      <div class="results-dock-header">
+        <div class="results-dock-title">
+          <span class="pulse-optic"></span>
+          <span>Ranked Results</span>
+          <span class="results-count-badge" id="results-count-badge">0 matches</span>
+        </div>
+        <button class="results-dock-close" id="btn-close-results-dock" title="Hide results strip">✕</button>
+      </div>
+      <div class="results-dock-track" id="results-dock-track">
+        <!-- Rendered dynamically when search executes -->
+      </div>
+    </section>
+
     <!-- 1. 3D VISUAL GALAXY -->
     <div class="view-container active" id="view-galaxy3d">
       <canvas id="galaxy3d-canvas"></canvas>
@@ -237,10 +320,20 @@
 
       <!-- 3D Floating HUD -->
       <div class="galaxy-hud">
-        <button class="hud-btn" id="hud-reset" title="Reset Camera">
-          <span>🎯</span> Reset
+        <button class="hud-btn" id="hud-reset" title="Reset Camera View">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Reset</span>
         </button>
         <div class="hud-separator"></div>
+        <button class="hud-btn active" id="hud-spin" title="Toggle Celestial Orbit Spin">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span>Orbit Spin</span>
+        </button>
+        <button class="hud-btn active" id="hud-lines" title="Toggle Cluster Constellation Lines">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><line x1="8.5" y1="7.5" x2="15.5" y2="16.5"/><line x1="18" y1="9" x2="18" y2="15"/></svg>
+          <span>Constellations</span>
+        </button>
+      </div>
         <button class="hud-btn active" id="hud-spin" title="Toggle Celestial Spin">
           <span>💫</span> Orbit Spin
         </button>

@@ -576,7 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    el.tooltipThumb.src = `/api/image/${encodeURIComponent(item.filename)}`;
+    el.tooltipThumb.src = apiUrl(`/api/image/${encodeURIComponent(item.filename)}`);
     el.tooltipTitle.textContent = item.filename;
 
     const clusterLabel = item.cluster === -1 ? 'Noise / Outlier' : `Cluster ${item.cluster}`;
@@ -1071,7 +1071,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     el.searchClearBtn.style.display = 'flex';
     if (el.searchBtn) {
-      el.searchBtn.textContent = '…';
+      el.searchBtn.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></span>';
       el.searchBtn.disabled = true;
     }
 
@@ -1112,6 +1112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       updateAllViews();
       renderQueryInsights(data.detected_words, data.detected_colours);
+      renderResultsDock(data.results);
 
       if (data.results.length > 0) {
         const topItem = data.results[0];
@@ -1134,7 +1135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Search error. See console for details.');
     } finally {
       if (el.searchBtn) {
-        el.searchBtn.textContent = '🔍';
+        el.searchBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Search`;
         el.searchBtn.disabled = false;
       }
     }
@@ -1225,6 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.searchClearBtn.style.display = 'none';
     if (el.queryInsights) el.queryInsights.style.display = 'none';
     hideSpotlightHUD();
+    renderResultsDock([]);
     state.activeSearch = null;
     if (el.feedbackCard) el.feedbackCard.style.display = 'none';
     deselectItem();
@@ -1460,6 +1462,7 @@ document.addEventListener('DOMContentLoaded', () => {
       el.modalSketch.classList.remove('open');
       state.displayedImages = data.results;
       updateAllViews();
+      renderResultsDock(data.results);
       if (data.results.length > 0) {
         selectItem(data.results[0]);
         updateSpotlightHUD(data.results[0], data.results.length);
@@ -1625,6 +1628,7 @@ document.addEventListener('DOMContentLoaded', () => {
           timestamp: Date.now()
         };
         updateAllViews();
+        renderResultsDock(data.results);
 
         // 3. Project glowing test probe in 3D Galaxy & 2D Star Map
         if (galaxy3d && galaxy3d.setTestProbe) {
@@ -1951,14 +1955,133 @@ document.addEventListener('DOMContentLoaded', () => {
   el.mapZoomOut.addEventListener('click', () => galaxy2d.zoomOut());
   el.mapFit.addEventListener('click', () => galaxy2d.fitView());
 
+  // -------------------------------------------------------------
+  // FLOATING RESULTS DOCK
+  // -------------------------------------------------------------
+  function renderResultsDock(results) {
+    const dock = document.getElementById('results-dock');
+    const track = document.getElementById('results-dock-track');
+    const countBadge = document.getElementById('results-dock-count');
+    if (!dock || !track) return;
+
+    if (!results || !results.length) {
+      dock.style.display = 'none';
+      return;
+    }
+
+    if (countBadge) {
+      countBadge.textContent = `${results.length} found`;
+    }
+
+    track.innerHTML = '';
+    results.slice(0, 30).forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'result-dock-card' + (state.selectedItem && state.selectedItem.filename === item.filename ? ' active' : '');
+      const pct = Math.round((item.final || 0) * 100);
+      card.innerHTML = `
+        <img class="result-dock-thumb" src="${apiUrl(`/api/image/${encodeURIComponent(item.filename)}`)}" alt="${item.filename}" loading="lazy">
+        <div class="result-dock-info">
+          <span class="result-dock-score">${pct}%</span>
+          <span class="result-dock-cluster" style="font-size:0.65rem;font-weight:600;color:${item.cluster_color || '#70e1d1'}">C${item.cluster}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        selectItem(item);
+        track.querySelectorAll('.result-dock-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        if (state.activeView === 'galaxy3d') {
+          galaxy3d.flyToItem(item);
+        } else if (state.activeView === 'galaxy2d') {
+          galaxy2d.focusItem(item);
+        }
+      });
+      track.appendChild(card);
+    });
+
+    dock.style.display = 'flex';
+  }
+
+  const btnCloseResultsDock = document.getElementById('btn-close-results-dock');
+  if (btnCloseResultsDock) {
+    btnCloseResultsDock.addEventListener('click', () => {
+      const dock = document.getElementById('results-dock');
+      if (dock) dock.style.display = 'none';
+    });
+  }
+
+  // -------------------------------------------------------------
+  // KEYBOARD SHORTCUTS & PANEL TOGGLES
+  // -------------------------------------------------------------
   window.addEventListener('keydown', e => {
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    const isEditing = ['INPUT', 'TEXTAREA'].includes(activeTag);
+
+    if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && !isEditing) {
+      e.preventDefault();
+      if (el.searchInput) {
+        el.searchInput.focus();
+        el.searchInput.select();
+      }
+      return;
+    }
+
     if (e.key === 'Escape') {
       closeFullScreen();
       deselectItem();
-      el.modalSketch.classList.remove('open');
-      el.modalAdd.classList.remove('open');
+      if (el.modalSketch) el.modalSketch.classList.remove('open');
+      if (el.modalAdd) el.modalAdd.classList.remove('open');
+      const moreMenuPane = document.getElementById('more-menu-pane');
+      if (moreMenuPane) moreMenuPane.classList.remove('open');
+      if (el.weightsDrawer) {
+        el.weightsDrawer.classList.remove('open');
+        if (el.weightsToggleBtn) el.weightsToggleBtn.classList.remove('active');
+      }
+      const dock = document.getElementById('results-dock');
+      if (dock) dock.style.display = 'none';
     }
   });
+
+  // More Menu Popover
+  const btnMoreMenu = document.getElementById('btn-more-menu');
+  const moreMenuPane = document.getElementById('more-menu-pane');
+  if (btnMoreMenu && moreMenuPane) {
+    btnMoreMenu.addEventListener('click', e => {
+      e.stopPropagation();
+      moreMenuPane.classList.toggle('open');
+    });
+    document.addEventListener('click', e => {
+      if (!moreMenuPane.contains(e.target) && e.target !== btnMoreMenu) {
+        moreMenuPane.classList.remove('open');
+      }
+    });
+  }
+
+  // Weights & Decider Drawer Toggle
+  if (el.weightsToggleBtn && el.weightsDrawer) {
+    el.weightsToggleBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = el.weightsDrawer.classList.toggle('open');
+      el.weightsToggleBtn.classList.toggle('active', isOpen);
+    });
+  }
+
+  // Cluster Legend Panel Collapse Toggle
+  const btnToggleLegend = document.getElementById('btn-toggle-legend');
+  const legendPanel = document.getElementById('cluster-legend-panel');
+  if (btnToggleLegend && legendPanel) {
+    btnToggleLegend.addEventListener('click', () => {
+      legendPanel.classList.toggle('collapsed');
+    });
+  }
+
+  // Probe Image Trigger
+  const btnProbeTrigger = document.getElementById('btn-probe-trigger');
+  if (btnProbeTrigger) {
+    btnProbeTrigger.addEventListener('click', () => {
+      const probeInput = document.getElementById('probe-file-input');
+      if (probeInput) probeInput.click();
+    });
+  }
 
   loadInitialData();
 });
