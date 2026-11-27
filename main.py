@@ -43,7 +43,7 @@ BANNER = r"""
 """
 
 
-def open_browser_after_delay(url: str, delay: float = 1.2):
+def open_browser_after_delay(url: str, delay: float = 2.5):
     def _worker():
         time.sleep(delay)
         print(f"[ZERO-TEXT] Launching interactive Visual Galaxy in your browser: {url}")
@@ -101,13 +101,23 @@ def ensure_port_available(port: int, host: str = "127.0.0.1") -> int:
     import socket
     import subprocess
 
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        in_use = (s.connect_ex((host, port)) == 0)
+    def can_bind(p: int) -> bool:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            s.bind((host, p))
+            s.close()
+            return True
+        except Exception:
+            try:
+                s.close()
+            except Exception:
+                pass
+            return False
 
-    if not in_use:
+    if can_bind(port):
         return port
 
-    print(f"[ZERO-TEXT] Port {port} is currently in use. Reclaiming port from stale process...")
+    print(f"[ZERO-TEXT] Port {port} cannot be bound. Checking for stale processes...")
     try:
         out = subprocess.check_output(f'netstat -ano | findstr :{port}', shell=True, text=True)
         for line in out.strip().splitlines():
@@ -120,23 +130,20 @@ def ensure_port_available(port: int, host: str = "127.0.0.1") -> int:
     except Exception as e:
         print(f"[ZERO-TEXT] Port recovery note: {e}")
 
-    # Check if port is freed
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        if s.connect_ex((host, port)) != 0:
-            print(f"[ZERO-TEXT] Successfully reclaimed port {port}.")
-            return port
+    if can_bind(port):
+        print(f"[ZERO-TEXT] Successfully reclaimed port {port}.")
+        return port
 
-    # Fallback to next available port if port is locked by external system service
-    for candidate in range(port + 1, port + 20):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            if s.connect_ex((host, candidate)) != 0:
-                print(f"[ZERO-TEXT] Redirecting to next available port {candidate}...")
-                return candidate
+    # Fallback to next cleanly bindable port
+    for candidate in [8080, 8501, 7860, 5000, 8008, 8888] + list(range(port + 1, port + 20)):
+        if can_bind(candidate):
+            print(f"[ZERO-TEXT] Redirecting to clean available port {candidate}...")
+            return candidate
 
     return port
 
 
-def run_server(host: str = "127.0.0.1", port: int = 8000, open_browser: bool = True):
+def run_server(host: str = "127.0.0.1", port: int = 8080, open_browser: bool = True):
     import uvicorn
     from server import app
 
@@ -159,7 +166,7 @@ def run_server(host: str = "127.0.0.1", port: int = 8000, open_browser: bool = T
 def main():
     parser = argparse.ArgumentParser(description="ZERO-TEXT 2.0 Visual Galaxy & Search System")
     parser.add_argument("--host", default="127.0.0.1", help="Host interface (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default: 8000)")
+    parser.add_argument("--port", type=int, default=8080, help="Port to listen on (default: 8080)")
     parser.add_argument("--no-browser", action="store_true", help="Do not open browser automatically")
     parser.add_argument("--legacy-gui", action="store_true", help="Launch classic Tkinter desktop GUI")
 

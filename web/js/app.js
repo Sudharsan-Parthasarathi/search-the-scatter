@@ -252,26 +252,45 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   // DATA FETCHING & SYNCHRONIZATION
   // -------------------------------------------------------------
-  async function loadInitialData() {
-    try {
-      const [statusRes, imagesRes, vocabRes] = await Promise.all([
-        fetch('/api/status').then(r => r.json()),
-        fetch('/api/images').then(r => r.json()),
-        fetch('/api/vocabulary').then(r => r.json()).catch(() => ({ chips: [] })),
-      ]);
+  async function loadInitialData(retries = 6, delay = 1200) {
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        const [statusRes, imagesRes, vocabRes] = await Promise.all([
+          fetch('/api/status').then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          }),
+          fetch('/api/images').then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          }),
+          fetch('/api/vocabulary').then(r => r.json()).catch(() => ({ chips: [] })),
+        ]);
 
-      updateStats(statusRes);
-      state.allImages = imagesRes;
-      state.displayedImages = [...imagesRes];
-      state.smartVocab = (vocabRes && vocabRes.chips) ? vocabRes.chips : [];
+        updateStats(statusRes);
+        state.allImages = imagesRes;
+        state.displayedImages = [...imagesRes];
+        state.smartVocab = (vocabRes && vocabRes.chips) ? vocabRes.chips : [];
 
-      if (el.loadingBanner) el.loadingBanner.style.display = 'none';
-      buildClusterPills();
-      renderSmartVocabChips();
-      updateAllViews();
-    } catch (err) {
-      console.error('Failed to load initial data:', err);
-      showToast('Could not connect to ZeroText backend.');
+        if (el.loadingBanner) el.loadingBanner.style.display = 'none';
+        buildClusterPills();
+        renderSmartVocabChips();
+        updateAllViews();
+        return;
+      } catch (err) {
+        console.warn(`[ZeroText] Backend connection attempt ${attempt}/${retries} failed:`, err);
+        if (attempt < retries) {
+          if (el.loadingBanner) {
+            el.loadingBanner.style.display = 'flex';
+            const msg = document.getElementById('loading-banner-msg');
+            if (msg) msg.textContent = `Connecting to ZeroText AI engine (attempt ${attempt}/${retries})…`;
+          }
+          await new Promise(res => setTimeout(res, delay));
+        } else {
+          console.error('Failed to load initial data after retries:', err);
+          showToast('Could not connect to ZeroText backend. Please ensure server is running.');
+        }
+      }
     }
   }
 
