@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeroText | 3D Visual Galaxy & Multimodal Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=2.6">
+<link rel="stylesheet" href="/static/css/tour.css?v=1.0">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2370e1d1'/></svg>">
+  <!-- Three.js CDN with graceful offline fallback built into Galaxy3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- ============================================================
+       AI MODEL LOADING BANNER (hidden once CLIP is ready)
+       ============================================================ -->
+  <div id="loading-banner" style="
+    display:none;
+    position:fixed;top:0;left:0;right:0;z-index:9999;
+    background:linear-gradient(90deg,#0d1b2a,#111e35);
+    border-bottom:2px solid #4cc9f0;
+    padding:10px 20px;
+    align-items:center;gap:14px;
+    color:#e0e8f5;font-size:0.85rem;
+  ">
+    <div style="width:18px;height:18px;border:2.5px solid #4cc9f0;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div>
+    <span id="loading-banner-msg">Loading CLIP AI model — searches will be ready shortly…</span>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  </div>
+
+<!-- ============================================================
+       TOP NAVBAR & BRANDING
+       ============================================================ -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2a10 10 0 0 0-7.07 17.07l1.41-1.41A8 8 0 1 1 12 20v2a10 10 0 0 0 0-20z" />
+          <circle cx="19" cy="5" r="2" />
+          <circle cx="5" cy="19" r="2" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">ZeroText</div>
+      </div>
+      <span class="brand-badge">2.0 Visual Galaxy</span>
+    </div>
+
+    <!-- Live Stat Badges -->
+    <div class="header-stats">
+      <div class="stat-pill" title="Total Indexed Images">
+        <span>Images:</span> <strong id="stat-total">0</strong>
+      </div>
+      <div class="stat-pill" title="HDBSCAN Discovered Clusters">
+        <span>Clusters:</span> <strong id="stat-clusters">0</strong>
+      </div>
+      <div class="stat-pill" title="Images with OCR Detected Text">
+        <span>OCR Active:</span> <strong id="stat-text">0</strong>
+      </div>
+    </div>
+
+    <!-- View Mode Switcher -->
+    <div class="view-tabs">
+      <button class="view-tab-btn active" id="tab-galaxy3d" title="3D WebGL Cosmic Galaxy">
+        <span>🪐</span> 3D Galaxy
+      </button>
+      <button class="view-tab-btn" id="tab-galaxy2d" title="2D UMAP Semantic Star Map">
+        <span>🗺️</span> 2D Star Map
+      </button>
+      <button class="view-tab-btn" id="tab-grid" title="Card Gallery Grid">
+        <span>🗂️</span> Gallery Grid
+      </button>
+</div>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <button class="btn btn-tour-pulse" id="btn-start-tour" title="Launch Interactive Presentation Tour">
+        <span>🎓</span> Demo Tour
+      </button>
+      <button class="btn" id="btn-tour-benchmark" title="View Quantized Benchmarks & 100k Scaling Report">
+        <span>📊</span> Benchmarks
+      </button>
+      <button class="btn" id="btn-toggle-search-bar" title="Toggle Search Bar on/off for full-screen 2D/3D visual galaxy exploration">
+        <span>🌌</span> Full Galaxy Mode
+      </button>
+      <button class="btn" id="btn-open-sketch" title="Draw a rough sketch to find visually similar images">
+        <span>✏️</span> Sketch Search
+      </button>
+      <button class="btn" id="btn-probe-trigger" title="Drop or choose an image to probe the 3D galaxy" onclick="document.getElementById('probe-file-input').click()">
+        <span>🛰️</span> Probe Image
+      </button>
+      <button class="btn btn-primary" id="btn-open-add" title="Add individual image files or scan entire folders">
+        <span>➕</span> Add Images / Folder
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       SEARCH HUB & MULTI-MODAL CONTROLS
+       ============================================================ -->
+  <section class="search-hub">
+    <div class="search-row">
+      <div class="search-box-wrap">
+        <span class="search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search by semantic meaning, in-image OCR text, or dominant colour (e.g. 'blue machine learning', 'handwritten notes', 'rocket')..."
+          autocomplete="off"
+        />
+        <button id="search-btn" class="btn btn-primary" style="padding:0 16px;border-radius:0 8px 8px 0;margin-left:-1px;flex-shrink:0" title="Search">🔍</button>
+        <button id="search-clear-btn" class="search-clear-btn" title="Clear query">✕</button>
+      </div>
+
+      <button class="btn" id="weights-toggle-btn" title="Adjust hybrid scoring weights for CLIP, OCR, and Colour">
+        <span>⚖️</span> Weights
+      </button>
+    </div>
+
+    <!-- IN-GALAXY SMART VOCAB SUGGESTIONS -->
+    <div class="smart-vocab-bar" id="smart-vocab-bar">
+      <div class="vocab-lead" title="Vocabulary present in your image catalog">
+        <span class="vocab-sparkle">✦</span>
+        <span class="vocab-label">Smart Vocab</span>
+      </div>
+      <div class="smart-vocab-track" id="smart-vocab-track">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- AI Auto-Weight Decider & Preset Selectors -->
+    <div class="auto-decider-bar" id="auto-decider-bar">
+      <div class="decider-tag" id="decider-tag">
+        <span style="color:var(--accent-cyan);font-weight:700">✨ AI Decider:</span>
+        <strong id="decider-label" style="color:#ffd166">Auto Balancing</strong>
+        <span id="decider-reason" style="color:var(--text-muted);font-size:0.75rem;">(Intelligently analyzes query intent)</span>
+      </div>
+      <div class="preset-pills">
+        <button class="preset-pill active" data-preset="auto" id="preset-auto" title="Automatically decide weights based on query keywords">✨ Auto (Recommended)</button>
+        <button class="preset-pill" data-preset="semantic" title="75% CLIP, 15% OCR, 10% Colour">🧠 Semantic</button>
+        <button class="preset-pill" data-preset="ocr" title="65% OCR, 25% CLIP, 10% Colour">📝 Text / OCR</button>
+        <button class="preset-pill" data-preset="colour" title="75% Colour, 20% CLIP, 5% OCR">🎨 Colour Focus</button>
+        <button class="preset-pill" data-preset="balanced" title="50% CLIP, 30% OCR, 20% Colour">⚖️ Balanced</button>
+      </div>
+    </div>
+
+    <!-- Dynamic Tuning Sliders Drawer -->
+    <div class="weights-drawer" id="weights-drawer">
+      <div class="weight-item">
+        <label for="weight-clip">CLIP Meaning</label>
+        <input type="range" id="weight-clip" class="weight-slider" min="0" max="100" value="65" />
+        <span class="weight-val" id="val-clip">65%</span>
+      </div>
+      <div class="weight-item">
+        <label for="weight-ocr">OCR In-Image Text</label>
+        <input type="range" id="weight-ocr" class="weight-slider" min="0" max="100" value="25" />
+        <span class="weight-val" id="val-ocr">25%</span>
+      </div>
+      <div class="weight-item">
+        <label for="weight-colour">Dominant Colour</label>
+        <input type="range" id="weight-colour" class="weight-slider" min="0" max="100" value="10" />
+        <span class="weight-val" id="val-colour">10%</span>
+      </div>
+    </div>
+
+    <!-- Filter Pills & Query Insights -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div class="search-filter-pills" id="cluster-pills">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="query-insights" id="query-insights"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MAIN INTERACTIVE VIEWPORTS
+       ============================================================ -->
+  <main class="main-viewport">
+
+    <!-- DRAG AND DROP PROBE HUD OVERLAY -->
+    <div class="galaxy-drop-zone" id="galaxy-drop-zone">
+      <div class="drop-zone-content">
+        <div class="drop-zone-radar">
+          <div class="radar-sweep"></div>
+          <span class="drop-icon">🛰️</span>
+        </div>
+        <h2 class="drop-title">DROP IMAGE TO PROBE GALAXY</h2>
+        <p class="drop-desc">Real-time CLIP visual embedding projection • Instant cluster positioning & neighbor spotlight</p>
+        <button class="btn btn-sm btn-primary" id="btn-browse-probe-file" style="margin-top:14px; pointer-events:auto;" onclick="document.getElementById('probe-file-input').click()">📁 Or Click to Choose File</button>
+        <input type="file" id="probe-file-input" accept="image/*" style="display:none;" />
+      </div>
+    </div>
+
+    <!-- FLOATING PROBE TELEMETRY HUD -->
+    <div class="probe-telemetry-hud" id="probe-telemetry-hud" style="display: none;">
+      <div class="probe-hud-thumb-wrap">
+        <img id="probe-hud-thumb" src="" alt="Probe thumbnail" />
+      </div>
+      <div class="probe-hud-info">
+        <div class="probe-hud-header">
+          <span class="pulse-optic"></span>
+          <strong class="probe-hud-tag">TEST PROBE PROJECTED</strong>
+          <span class="probe-hud-filename" id="probe-hud-filename">image.jpg</span>
+        </div>
+        <div class="probe-hud-details">
+          <span>Predicted Manifold: <strong id="probe-hud-cluster">Cluster 0</strong></span>
+          <span class="probe-hud-divider">•</span>
+          <span>Nearest Neighbor: <strong id="probe-hud-neighbor">item.jpg</strong> (<span id="probe-hud-sim">94%</span>)</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-dismiss-probe" id="btn-dismiss-probe" title="Dismiss Test Probe">✕ Dismiss Probe</button>
+    </div>
+
+    <!-- 1. 3D VISUAL GALAXY -->
+    <div class="view-container active" id="view-galaxy3d">
+      <canvas id="galaxy3d-canvas"></canvas>
+
+      <!-- 3D Floating Match Navigator HUD -->
+      <div class="match-spotlight-hud" id="spotlight-3d-hud" style="display:none">
+        <span style="color:var(--accent-cyan);font-weight:700">🎯 3D Match:</span>
+        <strong id="spotlight-3d-title">filename.jpg</strong>
+        <span class="spotlight-badge" id="spotlight-3d-score">95%</span>
+        <button class="hud-btn" id="spotlight-3d-prev" title="Fly to previous match in 3D">◀ Prev</button>
+        <button class="hud-btn" id="spotlight-3d-next" title="Fly to next match in 3D">Next ▶</button>
+      </div>
+
+      <!-- 3D Floating HUD -->
+      <div class="galaxy-hud">
+        <button class="hud-btn" id="hud-reset" title="Reset Camera">
+          <span>🎯</span> Reset
+        </button>
+        <div class="hud-separator"></div>
+        <button class="hud-btn active" id="hud-spin" title="Toggle Celestial Spin">
+          <span>💫</span> Orbit Spin
+        </button>
+        <button class="hud-btn active" id="hud-lines" title="Toggle Cluster Constellations">
+          <span>🕸️</span> Constellations
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. 2D SEMANTIC STAR MAP -->
+    <div class="view-container" id="view-galaxy2d">
+      <div id="galaxy2d-container">
+        <canvas id="galaxy2d-canvas"></canvas>
+
+        <!-- 2D Floating Match Navigator HUD -->
+        <div class="match-spotlight-hud" id="spotlight-2d-hud" style="display:none">
+          <span style="color:var(--accent-cyan);font-weight:700">🗺️ 2D Match:</span>
+          <strong id="spotlight-2d-title">filename.jpg</strong>
+          <span class="spotlight-badge" id="spotlight-2d-score">95%</span>
+          <button class="hud-btn" id="spotlight-2d-next" title="Focus next match in 2D">Next ▶</button>
+        </div>
+
+        <div class="map-controls">
+          <button class="map-btn" id="map-zoom-in" title="Zoom In">+</button>
+          <button class="map-btn" id="map-zoom-out" title="Zoom Out">−</button>
+          <button class="map-btn" id="map-fit" title="Fit to Screen">⛶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. CARD GALLERY GRID -->
+    <div class="view-container" id="view-grid">
+      <div id="grid-container">
+        <div class="grid-wrapper" id="grid-wrapper">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+
+<!-- Holographic Hover Tooltip -->
+    <div class="galaxy-tooltip" id="galaxy-tooltip">
+      <img class="tooltip-thumb" id="tooltip-thumb" src="" alt="Thumbnail" />
+      <div class="tooltip-title" id="tooltip-title">filename.jpg</div>
+      <div class="tooltip-meta">
+        <span class="tooltip-badge" id="tooltip-cluster">Cluster</span>
+        <span id="tooltip-score" style="color:var(--accent-cyan);font-weight:700"></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       SLIDE-OVER IMAGE INSPECTION DRAWER
+       ============================================================ -->
+  <aside class="inspector-drawer" id="inspector-drawer">
+    <div class="inspector-header">
+      <h3 class="inspector-title" id="drawer-title">Image Inspector</h3>
+      <button class="close-btn" id="drawer-close-btn" title="Close">✕</button>
+    </div>
+
+    <div class="inspector-body">
+      <!-- High-res preview (Clickable for full screen) -->
+      <div class="inspector-preview-wrap" id="drawer-preview-wrap" title="Click to view full screen">
+        <img class="inspector-preview-img" id="drawer-preview" src="" alt="Selected Preview" />
+        <div class="fullscreen-hint">
+          <span>⛶</span> Full Screen
+        </div>
+      </div>
+
+      <!-- Search Result Feedback & Dataset Enrichment Component -->
+      <div class="search-feedback-card" id="search-feedback-card" style="display: none;">
+        <div class="feedback-inner">
+          <div class="feedback-header">
+            <span class="feedback-question">Was this your desired output?</span>
+            <span class="feedback-meta" id="feedback-search-meta">Search Match</span>
+          </div>
+          <div class="feedback-actions" id="feedback-actions">
+            <button type="button" class="feedback-btn feedback-yes" id="feedback-btn-yes" title="Yes, this is the desired output">
+              <span class="feedback-btn-icon">✓</span> Yes
+            </button>
+            <button type="button" class="feedback-btn feedback-no" id="feedback-btn-no" title="No, this is not what I wanted">
+              <span class="feedback-btn-icon">✕</span> No
+            </button>
+          </div>
+          <div class="feedback-status" id="feedback-status" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Match Scores -->
+      <div>
+        <div class="section-label">Relevance & Match Scores</div>
+        <div class="scores-breakdown">
+          <div class="score-box">
+            <div class="score-box-label">Hybrid Final</div>
+            <div class="score-box-value" id="score-final" style="color:var(--accent-cyan)">0%</div>
+          </div>
+          <div class="score-box">
+            <div class="score-box-label">CLIP Semantic</div>
+            <div class="score-box-value" id="score-clip">0%</div>
+          </div>
+          <div class="score-box">
+            <div class="score-box-label">In-Image OCR Text</div>
+            <div class="score-box-value" id="score-ocr">0%</div>
+          </div>
+          <div class="score-box">
+            <div class="score-box-label">Colour Harmony</div>
+            <div class="score-box-value" id="score-color">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cluster & Coordinates -->
+      <div>
+        <div class="section-label">Cluster & Spatial Coordinates</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <span class="card-cluster-badge" id="drawer-cluster-tag" style="position:static">Cluster</span>
+          <span style="font-size:0.8rem;color:var(--text-muted)">
+            Membership Probability: <strong id="drawer-membership" style="color:var(--accent-cyan)">0%</strong>
+          </span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-dim);display:flex;gap:18px;">
+          <span>UMAP 2D: <code id="drawer-coords-2d" style="color:var(--text-main)">(0, 0)</code></span>
+          <span>UMAP 3D: <code id="drawer-coords-3d" style="color:var(--text-main)">(0, 0, 0)</code></span>
+        </div>
+      </div>
+
+      <!-- Dominant Colours -->
+      <div>
+        <div class="section-label">Dominant Colour Palette (Click to search)</div>
+        <div class="palette-chips" id="drawer-palette">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- OCR Extracted Text -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div class="section-label" style="margin-bottom:0">Extracted OCR Text</div>
+          <button class="btn" id="drawer-copy-ocr-btn" style="padding:2px 8px;font-size:0.72rem">Copy Text</button>
+        </div>
+        <div class="ocr-box" id="drawer-ocr-text">No text extracted.</div>
+      </div>
+
+      <!-- Actions -->
+      <div class="inspector-actions">
+        <button class="btn btn-primary" id="drawer-similar-btn" style="flex:1">
+          <span>🔍</span> Find Visually Similar
+        </button>
+        <button class="btn" id="drawer-copy-path-btn">Copy Path</button>
+      </div>
+
+      <!-- Image Deletion Action -->
+      <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+        <button class="btn btn-danger" id="drawer-delete-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; font-weight: 600; padding: 10px 14px;">
+          <span>🗑️</span> Delete Image
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MODAL: CONFIRM IMAGE DELETION
+       ============================================================ -->
+  <div class="modal-overlay" id="modal-delete-confirm">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <div class="modal-title" style="display:flex;align-items:center;gap:8px;color:#f87171;">
+          <span>⚠️</span> Delete Image
+        </div>
+        <button class="close-btn" id="delete-cancel-x" title="Close">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 22px 24px; text-align: center;">
+        <img id="delete-confirm-thumb" src="" alt="Thumbnail" style="width: 110px; height: 110px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);" />
+        <div style="font-weight: 700; font-size: 1rem; color: var(--text-main); margin-bottom: 8px; word-break: break-all;" id="delete-confirm-filename">filename.jpg</div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 22px 0;">
+          Are you sure you want to permanently delete this image? This action cannot be undone.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button class="btn" id="delete-cancel-btn" style="flex: 1; padding: 10px 18px; border-radius: 8px;">Cancel</button>
+          <button class="btn" id="delete-confirm-btn" style="flex: 1; padding: 10px 18px; border-radius: 8px; background: #ef4444; border: 1px solid #dc2626; color: #fff; font-weight: 700;">Confirm Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: INTERACTIVE SKETCH STUDIO
+       ============================================================ -->
+  <div class="modal-overlay" id="modal-sketch">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>✏️</span> Sketch-to-Image Search Studio
+        </div>
+        <button class="close-btn" id="close-sketch-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem;color:var(--text-muted)">
+          Draw a rough shape or outline below. ZeroText uses CLIP's visual encoder to map your sketch into semantic vector space and discover visually similar photographs.
+        </p>
+
+        <!-- Canvas -->
+        <div class="sketch-canvas-wrap">
+          <canvas id="sketch-canvas"></canvas>
+        </div>
+
+        <!-- Controls -->
+        <div class="sketch-toolbar">
+          <div class="sketch-tools">
+            <button class="tool-btn active" id="tool-pen" title="Pen Tool">🖊️</button>
+            <button class="tool-btn" id="tool-bucket" title="Bucket Fill (Flood Fill)">🪣</button>
+            <button class="tool-btn" id="tool-eraser" title="Eraser">🧹</button>
+            <div class="tool-divider"></div>
+            <button class="tool-btn" id="btn-undo-sketch" title="Undo Last Stroke (Ctrl+Z)" disabled>↩️</button>
+            <button class="tool-btn" id="btn-redo-sketch" title="Redo Last Stroke (Ctrl+Y)" disabled>↪️</button>
+            <div class="tool-divider"></div>
+            <button class="tool-btn" id="btn-clear-sketch" title="Clear Canvas">🗑️</button>
+            <div class="tool-divider tool-divider-wide"></div>
+            <button class="upload-sketch-btn" id="btn-upload-sketch-file" title="Upload sketch or reference image from computer">
+              <span class="upload-btn-icon">📁</span>
+              <span class="upload-btn-text">Upload Image</span>
+            </button>
+            <input type="file" id="sketch-file-input" accept="image/*" style="display:none" />
+          </div>
+
+          <div class="brush-sizes">
+            <span style="font-size:0.75rem;color:var(--text-muted);margin-right:4px">Size:</span>
+            <button class="brush-size-btn" data-size="3" title="Fine"><div class="brush-dot" style="width:4px;height:4px"></div></button>
+            <button class="brush-size-btn active" data-size="7" title="Medium"><div class="brush-dot" style="width:8px;height:8px"></div></button>
+            <button class="brush-size-btn" data-size="16" title="Bold"><div class="brush-dot" style="width:14px;height:14px"></div></button>
+          </div>
+
+          <!-- Sample Sketches -->
+          <div class="sample-sketches-row">
+            <span style="font-size:0.75rem;color:var(--text-muted)">Presets:</span>
+            <div id="sample-sketches-row" style="display:flex;gap:6px"></div>
+          </div>
+        </div>
+
+        <!-- Multi-Color Palette & Custom Color Picker -->
+        <div class="sketch-colors-row">
+          <span style="font-size:0.75rem;color:var(--text-muted);margin-right:4px">Color:</span>
+          <div class="sketch-colors" id="sketch-colors-palette">
+            <button type="button" class="color-swatch active" data-color="#000000" style="background:#000000" title="Black (#000000)"></button>
+            <button type="button" class="color-swatch" data-color="#4b5563" style="background:#4b5563" title="Charcoal (#4b5563)"></button>
+            <button type="button" class="color-swatch" data-color="#ef4444" style="background:#ef4444" title="Red (#ef4444)"></button>
+            <button type="button" class="color-swatch" data-color="#f97316" style="background:#f97316" title="Orange (#f97316)"></button>
+            <button type="button" class="color-swatch" data-color="#eab308" style="background:#eab308" title="Yellow (#eab308)"></button>
+            <button type="button" class="color-swatch" data-color="#22c55e" style="background:#22c55e" title="Green (#22c55e)"></button>
+            <button type="button" class="color-swatch" data-color="#06b6d4" style="background:#06b6d4" title="Cyan (#06b6d4)"></button>
+            <button type="button" class="color-swatch" data-color="#3b82f6" style="background:#3b82f6" title="Blue (#3b82f6)"></button>
+            <button type="button" class="color-swatch" data-color="#a855f7" style="background:#a855f7" title="Purple (#a855f7)"></button>
+            <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899" title="Pink (#ec4899)"></button>
+            <button type="button" class="color-swatch" data-color="#854d0e" style="background:#854d0e" title="Brown (#854d0e)"></button>
+            <button type="button" class="color-swatch" data-color="#ffffff" style="background:#ffffff" title="White (#ffffff)"></button>
+            <div class="color-picker-wrapper" title="Pick Custom Color">
+              <input type="color" id="sketch-custom-color" class="sketch-color-input" value="#000000" />
+              <span class="color-picker-icon" id="sketch-custom-icon">🎨</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional text hint for better accuracy -->
+        <div style="margin-top:8px">
+          <label for="sketch-text-hint" style="font-size:0.8rem;color:var(--text-muted);display:block;margin-bottom:4px">
+            💡 Optional: describe your sketch for better accuracy
+          </label>
+          <input type="text" id="sketch-text-hint"
+                 placeholder="e.g. cat, mountain, car, rocket…"
+                 style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.9rem;outline:none"
+          />
+        </div>
+
+        <button class="btn btn-primary" id="btn-search-sketch" style="width:100%;padding:12px;font-size:1rem;margin-top:6px">
+          <span>🚀</span> Search Galaxy by Sketch
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: ADD IMAGES & DIRECTORY INGESTION
+       ============================================================ -->
+  <div class="modal-overlay" id="modal-add">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>➕</span> Add Images to ZeroText
+        </div>
+        <button class="close-btn" id="close-add-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-headers">
+          <button class="tab-header-btn active" id="tab-upload-files">Upload Image Files</button>
+          <button class="tab-header-btn" id="tab-scan-dir">Index Local Directory</button>
+        </div>
+
+        <!-- 1. Upload Files -->
+        <div id="body-upload-files">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="dropzone-text">Drag & drop image files here</div>
+            <div class="dropzone-subtext">Supports JPG, PNG, WEBP, JPEG</div>
+            <input type="file" id="file-input" multiple accept="image/*" style="display:none" />
+          </div>
+        </div>
+
+        <!-- 2. Scan Directory -->
+        <div id="body-scan-dir" style="display:none">
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">
+            Enter an absolute folder path on your computer. ZeroText will automatically crawl and index every image, extract CLIP embeddings, run RapidOCR, compute color palettes, and re-calculate the 2D/3D visual galaxy.
+          </p>
+          <div class="dir-input-row" style="display:flex;gap:8px;align-items:center;">
+            <input
+              type="text"
+              id="dir-input"
+              class="dir-input"
+              style="flex:1;"
+              placeholder="e.g. E:\zero-text-app\data\sample_images or C:\Users\Username\Pictures"
+              value="E:\zero-text-app\data\sample_images"
+            />
+            <button class="btn btn-secondary" id="btn-browse-dir" style="padding:10px 14px;white-space:nowrap;" title="Open native folder picker">
+              📁 Browse...
+            </button>
+            <button class="btn btn-primary" id="btn-scan-dir" style="white-space:nowrap;">Index Folder</button>
+          </div>
+        </div>
+
+        <!-- Live Ingestion Progress Tracker -->
+        <div class="progress-container" id="progress-container">
+          <div class="progress-header">
+            <span id="progress-step">Processing images...</span>
+            <span id="progress-percent" style="color:var(--accent-cyan)">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-logs" id="progress-logs">
+            <div>[00:00:00] Initializing ingestion pipeline...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: QUANTITATIVE BENCHMARK & PERFORMANCE SUITE
+       ============================================================ -->
+  <div class="modal-overlay" id="modal-benchmark" style="display: none;">
+    <div class="modal-content" style="max-width: 920px; width: 92%; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,245,212,0.25); padding-bottom: 14px; margin-bottom: 18px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="font-size:1.8rem;">📊</span>
+          <div>
+            <h2 style="margin:0; font-size:1.4rem; color:#fff; font-family:'Space Grotesk', sans-serif;">System Benchmarks & Scalability Report</h2>
+            <span style="font-size:0.75rem; color:var(--accent-cyan); letter-spacing:0.1em; text-transform:uppercase;">100,000 Vectors • INT8 Quantization • Multimodal Latency</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button class="close-btn" id="close-benchmark-btn" title="Close (ESC)">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="benchmark-modal-body">
+        <!-- 1. KPI Highlights Grid -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:24px;">
+          <div style="background:rgba(13,20,38,0.7); border:1px solid rgba(0,245,212,0.2); border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.72rem; color:#8b9bb4; text-transform:uppercase; letter-spacing:0.08em;">100k FAISS Latency</div>
+            <div style="font-size:1.8rem; font-weight:900; color:#00f5d4; margin:4px 0;" id="bm-faiss-100k">14.94 ms</div>
+            <div style="font-size:0.75rem; color:#ffd166;">⚡ 66.9 QPS Throughput</div>
+          </div>
+          <div style="background:rgba(13,20,38,0.7); border:1px solid rgba(0,245,212,0.2); border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.72rem; color:#8b9bb4; text-transform:uppercase; letter-spacing:0.08em;">INT8 Turbo Speedup</div>
+            <div style="font-size:1.8rem; font-weight:900; color:#ffd166; margin:4px 0;" id="bm-speedup">1.79×</div>
+            <div style="font-size:0.75rem; color:#00f5d4;">🚀 104.2ms vs 186.7ms FP32</div>
+          </div>
+          <div style="background:rgba(13,20,38,0.7); border:1px solid rgba(0,245,212,0.2); border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.72rem; color:#8b9bb4; text-transform:uppercase; letter-spacing:0.08em;">Cosine Fidelity</div>
+            <div style="font-size:1.8rem; font-weight:900; color:#70e1d1; margin:4px 0;" id="bm-fidelity">0.8284</div>
+            <div style="font-size:0.75rem; color:#8b9bb4;">High semantic retention</div>
+          </div>
+          <div style="background:rgba(13,20,38,0.7); border:1px solid rgba(0,245,212,0.2); border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.72rem; color:#8b9bb4; text-transform:uppercase; letter-spacing:0.08em;">Multimodal Hybrid Mean</div>
+            <div style="font-size:1.8rem; font-weight:900; color:#f72585; margin:4px 0;" id="bm-hybrid">787 ms</div>
+            <div style="font-size:0.75rem; color:#8b9bb4;">CLIP + OCR + Color + Rerank</div>
+          </div>
+        </div>
+
+        <!-- 2. FAISS Scaling Table -->
+        <div style="margin-bottom:24px;">
+          <h3 style="color:#00f5d4; font-size:1.05rem; margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+            <span>📈</span> FAISS Index Search Scalability (100 to 100,000 Vectors)
+          </h3>
+          <div style="overflow-x:auto; background:rgba(10,15,30,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:10px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:right;">
+              <thead>
+                <tr style="background:rgba(0,245,212,0.08); color:#00f5d4; border-bottom:1px solid rgba(0,245,212,0.2);">
+                  <th style="padding:10px 14px; text-align:left;">Corpus Size</th>
+                  <th style="padding:10px 14px;">Build Time</th>
+                  <th style="padding:10px 14px;">Mean Latency</th>
+                  <th style="padding:10px 14px;">P50</th>
+                  <th style="padding:10px 14px;">P95</th>
+                  <th style="padding:10px 14px;">P99</th>
+                  <th style="padding:10px 14px; color:#ffd166;">QPS</th>
+                  <th style="padding:10px 14px;">RAM</th>
+                </tr>
+              </thead>
+              <tbody id="bm-faiss-tbody">
+                <!-- Dynamically populated or fallback static -->
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                  <td style="padding:8px 14px; text-align:left; font-weight:bold; color:#fff;">100</td>
+                  <td style="padding:8px 14px;">0.09 ms</td>
+                  <td style="padding:8px 14px; color:#00f5d4;">0.032 ms</td>
+                  <td style="padding:8px 14px;">0.026 ms</td>
+                  <td style="padding:8px 14px;">0.043 ms</td>
+                  <td style="padding:8px 14px;">0.097 ms</td>
+                  <td style="padding:8px 14px; color:#ffd166; font-weight:bold;">31,353</td>
+                  <td style="padding:8px 14px;">0.20 MB</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                  <td style="padding:8px 14px; text-align:left; font-weight:bold; color:#fff;">1,000</td>
+                  <td style="padding:8px 14px;">1.04 ms</td>
+                  <td style="padding:8px 14px; color:#00f5d4;">0.088 ms</td>
+                  <td style="padding:8px 14px;">0.063 ms</td>
+                  <td style="padding:8px 14px;">0.168 ms</td>
+                  <td style="padding:8px 14px;">0.393 ms</td>
+                  <td style="padding:8px 14px; color:#ffd166; font-weight:bold;">11,340</td>
+                  <td style="padding:8px 14px;">1.95 MB</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                  <td style="padding:8px 14px; text-align:left; font-weight:bold; color:#fff;">10,000</td>
+                  <td style="padding:8px 14px;">5.75 ms</td>
+                  <td style="padding:8px 14px; color:#00f5d4;">1.710 ms</td>
+                  <td style="padding:8px 14px;">1.529 ms</td>
+                  <td style="padding:8px 14px;">3.842 ms</td>
+                  <td style="padding:8px 14px;">4.590 ms</td>
+                  <td style="padding:8px 14px; color:#ffd166; font-weight:bold;">585</td>
+                  <td style="padding:8px 14px;">19.53 MB</td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                  <td style="padding:8px 14px; text-align:left; font-weight:bold; color:#fff;">50,000</td>
+                  <td style="padding:8px 14px;">35.41 ms</td>
+                  <td style="padding:8px 14px; color:#00f5d4;">9.389 ms</td>
+                  <td style="padding:8px 14px;">9.126 ms</td>
+                  <td style="padding:8px 14px;">12.968 ms</td>
+                  <td style="padding:8px 14px;">14.927 ms</td>
+                  <td style="padding:8px 14px; color:#ffd166; font-weight:bold;">107</td>
+                  <td style="padding:8px 14px;">97.66 MB</td>
+                </tr>
+                <tr style="background:rgba(0,245,212,0.05); font-weight:bold;">
+                  <td style="padding:8px 14px; text-align:left; color:#00f5d4;">100,000</td>
+                  <td style="padding:8px 14px;">72.63 ms</td>
+                  <td style="padding:8px 14px; color:#00f5d4;">14.943 ms</td>
+                  <td style="padding:8px 14px;">14.850 ms</td>
+                  <td style="padding:8px 14px;">17.665 ms</td>
+                  <td style="padding:8px 14px;">18.055 ms</td>
+                  <td style="padding:8px 14px; color:#ffd166;">67</td>
+                  <td style="padding:8px 14px;">195.31 MB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Quantization & Pipeline Latency -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
+          <!-- Quantization -->
+          <div style="background:rgba(10,15,30,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:16px;">
+            <h4 style="color:#ffd166; margin:0 0 12px 0; font-size:0.95rem;">⚡ INT8 Quantized Inference (Offline Turbo)</h4>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:0.85rem;">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:#8b9bb4;">Standard FP32 Latency:</span>
+                <strong>186.72 ms (P95: 227.18 ms)</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:#00f5d4;">INT8 Quantized Latency:</span>
+                <strong style="color:#00f5d4;">104.20 ms (P95: 148.49 ms)</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:#8b9bb4;">Inference Speedup Factor:</span>
+                <strong style="color:#ffd166;">1.79× Faster</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:#8b9bb4;">Cosine Similarity Fidelity:</span>
+                <strong>0.8284</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pipeline breakdown -->
+          <div style="background:rgba(10,15,30,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:16px;">
+            <h4 style="color:#f72585; margin:0 0 12px 0; font-size:0.95rem;">⏱️ End-to-End Multimodal Pipeline</h4>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:0.85rem;">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:#8b9bb4;">Hybrid Search (CLIP+OCR+Color):</span>
+                <strong>787.3 ms (P95: 964.1 ms)</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:#8b9bb4;">Sketch Search (Line Drawing Head):</span>
+                <strong>341.5 ms (P95: 395.3 ms)</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+                <span style="color:#8b9bb4;">Image Probe Telemetry:</span>
+                <strong>2,357 ms (P95: 3,018 ms)</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:#8b9bb4;">Benchmark Suite Duration:</span>
+                <strong style="color:#00f5d4;">40.95 seconds</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: FULL SCREEN IMAGE LIGHTBOX
+       ============================================================ -->
+  <div class="lightbox-overlay" id="modal-lightbox">
+    <div class="lightbox-header">
+      <div class="lightbox-title-wrap">
+        <span class="card-cluster-badge" id="lightbox-cluster-badge">Cluster</span>
+        <h2 class="lightbox-title" id="lightbox-title">Image Name</h2>
+        <span class="lightbox-score" id="lightbox-score">100% Match</span>
+      </div>
+      <div class="lightbox-controls">
+        <button class="btn btn-icon" id="lightbox-zoom-in" title="Zoom In">🔍+</button>
+        <button class="btn btn-icon" id="lightbox-zoom-out" title="Zoom Out">🔍−</button>
+        <button class="btn btn-icon" id="lightbox-zoom-reset" title="Reset Zoom">⟲</button>
+        <button class="close-btn" id="close-lightbox-btn" title="Close (ESC)">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-viewport" id="lightbox-viewport">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="Full Screen Preview" />
+    </div>
+    <div class="lightbox-footer">
+      <div id="lightbox-meta-info" style="display:flex;gap:18px;align-items:center;">
+        <span id="lightbox-dims" style="color:var(--text-muted)"></span>
+        <span id="lightbox-path" style="color:var(--text-dim);font-family:monospace"></span>
+      </div>
+      <div style="font-size:0.75rem;color:var(--text-dim)">
+        Press <kbd style="background:var(--bg-card);padding:2px 6px;border-radius:4px;border:1px solid var(--border-subtle)">ESC</kbd> or click ✕ to close
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/galaxy3d.js"></script>
+  <script src="/static/js/galaxy2d.js"></script>
+  <script src="/static/js/sketch.js"></script>
+  <script src="/static/js/tour.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

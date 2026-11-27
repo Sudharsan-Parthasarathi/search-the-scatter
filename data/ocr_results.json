@@ -1,0 +1,1767 @@
+[
+    {
+        "filename": "aiml.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\aiml.jpg",
+        "extracted_text": [
+            {
+                "text": "品",
+                "confidence": 0.9964
+            }
+        ],
+        "full_text": "品"
+    },
+    {
+        "filename": "bio notes.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\bio notes.jpg",
+        "extracted_text": [
+            {
+                "text": "Mis",
+                "confidence": 0.794
+            },
+            {
+                "text": "Kromo",
+                "confidence": 0.8647
+            },
+            {
+                "text": "Peringkat²",
+                "confidence": 0.9818
+            },
+            {
+                "text": "membran",
+                "confidence": 0.9978
+            },
+            {
+                "text": "nukieus",
+                "confidence": 0.8986
+            },
+            {
+                "text": "sentromer",
+                "confidence": 0.9998
+            },
+            {
+                "text": "• Kromatid yg",
+                "confidence": 0.9627
+            },
+            {
+                "text": "Profasa",
+                "confidence": 0.9908
+            },
+            {
+                "text": "Kromatid",
+                "confidence": 0.9993
+            },
+            {
+                "text": "kemoar",
+                "confidence": 0.8491
+            },
+            {
+                "text": "set kre",
+                "confidence": 0.865
+            },
+            {
+                "text": "MITOSIS",
+                "confidence": 0.9961
+            },
+            {
+                "text": "sontrio",
+                "confidence": 0.9309
+            },
+            {
+                "text": "memorah.",
+                "confidence": 0.8677
+            },
+            {
+                "text": "pIm",
+                "confidence": 0.5041
+            },
+            {
+                "text": "Kellhatan",
+                "confidence": 0.8956
+            },
+            {
+                "text": "bertento",
+                "confidence": 0.9947
+            },
+            {
+                "text": "Dolen dilinat melalui",
+                "confidence": 0.8851
+            },
+            {
+                "text": "(no lru",
+                "confidence": 0.6064
+            },
+            {
+                "text": "• Kromosom menjadi padat dan",
+                "confidence": 0.9677
+            },
+            {
+                "text": "yaooy",
+                "confidence": 0.5618
+            },
+            {
+                "text": "berpriin",
+                "confidence": 0.8971
+            },
+            {
+                "text": "me  t",
+                "confidence": 0.5696
+            },
+            {
+                "text": "•mempaiki tísu rosak",
+                "confidence": 0.9357
+            },
+            {
+                "text": "pendek",
+                "confidence": 0.9612
+            },
+            {
+                "text": "mikroskop canaya",
+                "confidence": 0.9976
+            },
+            {
+                "text": "sngasip oh sos",
+                "confidence": 0.6465
+            },
+            {
+                "text": "Bercantum pada",
+                "confidence": 0.9984
+            },
+            {
+                "text": "teruvai.",
+                "confidence": 0.9674
+            },
+            {
+                "text": "• pembiakan aseks bo",
+                "confidence": 0.9144
+            },
+            {
+                "text": "•setiap kromosom terdiri drp dua",
+                "confidence": 0.9302
+            },
+            {
+                "text": "organisma unisel",
+                "confidence": 0.9946
+            },
+            {
+                "text": "ivamecium",
+                "confidence": 0.7513
+            },
+            {
+                "text": "Debenang",
+                "confidence": 0.9418
+            },
+            {
+                "text": "cemnar",
+                "confidence": 0.8418
+            },
+            {
+                "text": "• Di dim sitoplasma,",
+                "confidence": 0.9602
+            },
+            {
+                "text": "muia cerbencuk dan memanjang antaro",
+                "confidence": 0.9558
+            },
+            {
+                "text": "pembanagian sei ye melibaikan pembanagian nukleus",
+                "confidence": 0.9733
+            },
+            {
+                "text": "sentriol berpindan ke",
+                "confidence": 0.9296
+            },
+            {
+                "text": "• Bermuia ar",
+                "confidence": 0.866
+            },
+            {
+                "text": "la sbnd   l b s au",
+                "confidence": 0.5428
+            },
+            {
+                "text": "• sintesis DNA",
+                "confidence": 0.949
+            },
+            {
+                "text": "• Pada peringkat axnir,",
+                "confidence": 0.9158
+            },
+            {
+                "text": "sentromer",
+                "confidence": 0.9992
+            },
+            {
+                "text": "dan jenis kromosom yang sama dengan induk",
+                "confidence": 0.9865
+            },
+            {
+                "text": "Fasa",
+                "confidence": 0.9998
+            },
+            {
+                "text": "S",
+                "confidence": 0.7948
+            },
+            {
+                "text": "• DNA menjalankan",
+                "confidence": 0.9331
+            },
+            {
+                "text": "dan",
+                "confidence": 0.9998
+            },
+            {
+                "text": "Metafasa",
+                "confidence": 0.9955
+            },
+            {
+                "text": "Kromoso",
+                "confidence": 0.9274
+            },
+            {
+                "text": "sebars",
+                "confidence": 0.8391
+            },
+            {
+                "text": "pada",
+                "confidence": 0.9317
+            },
+            {
+                "text": "• Setiap kromosom ug",
+                "confidence": 0.9429
+            },
+            {
+                "text": "suatu tempon bermuianya",
+                "confidence": 0.9932
+            },
+            {
+                "text": "mg",
+                "confidence": 0.6518
+            },
+            {
+                "text": "serindus",
+                "confidence": 0.8619
+            },
+            {
+                "text": "peringrat sei panuru dinasikan",
+                "confidence": 0.9176
+            },
+            {
+                "text": "soningga seiesa. memoanagi",
+                "confidence": 0.9259
+            },
+            {
+                "text": "dan mengracikan 2 sei anak",
+                "confidence": 0.9278
+            },
+            {
+                "text": "dua kromosom seiras yang",
+                "confidence": 0.9736
+            },
+            {
+                "text": "disebut kromutia kemoar",
+                "confidence": 0.917
+            },
+            {
+                "text": "dan mengandungi",
+                "confidence": 0.9912
+            },
+            {
+                "text": "salinan kromosom molekul",
+                "confidence": 0.9838
+            },
+            {
+                "text": "•gentian geien",
+                "confidence": 0.9696
+            },
+            {
+                "text": "Kitar Sel",
+                "confidence": 0.9975
+            },
+            {
+                "text": "•sei muia mendapatkan dan",
+                "confidence": 0.9257
+            },
+            {
+                "text": "ONA yg seiras berpautdi",
+                "confidence": 0.9645
+            },
+            {
+                "text": "sentromer.",
+                "confidence": 0.9971
+            },
+            {
+                "text": "Fasa",
+                "confidence": 0.9993
+            },
+            {
+                "text": "• sel terus",
+                "confidence": 0.956
+            },
+            {
+                "text": "mombesardan",
+                "confidence": 0.981
+            },
+            {
+                "text": "kekal aktif secava",
+                "confidence": 0.9216
+            },
+            {
+                "text": "metabolik.",
+                "confidence": 0.8719
+            },
+            {
+                "text": "dengan kroma",
+                "confidence": 0.9576
+            },
+            {
+                "text": "• Kromatd",
+                "confidence": 0.8634
+            },
+            {
+                "text": "antara s",
+                "confidence": 0.9341
+            },
+            {
+                "text": "sintesis banan yang diperiukan",
+                "confidence": 0.9766
+            },
+            {
+                "text": "G2",
+                "confidence": 0.8262
+            },
+            {
+                "text": "Metafas",
+                "confidence": 0.9992
+            },
+            {
+                "text": "Fasa",
+                "confidence": 0.9976
+            },
+            {
+                "text": "sitbkinesis",
+                "confidence": 0.9656
+            },
+            {
+                "text": "G1",
+                "confidence": 0.8524
+            },
+            {
+                "text": "mula m",
+                "confidence": 0.9204
+            },
+            {
+                "text": "DNA",
+                "confidence": 0.997
+            },
+            {
+                "text": "•protein dan organel spt mitokondria dan",
+                "confidence": 0.9562
+            },
+            {
+                "text": "Kiovoplas disintesis",
+                "confidence": 0.949
+            },
+            {
+                "text": "MiOSIS",
+                "confidence": 0.543
+            },
+            {
+                "text": "dan m embuar persiapan",
+                "confidence": 0.9735
+            },
+            {
+                "text": "•Kadar metabolisme",
+                "confidence": 0.9741
+            },
+            {
+                "text": "teraknir mompasuki peringkat",
+                "confidence": 0.9899
+            },
+            {
+                "text": "sel↑",
+                "confidence": 0.8234
+            },
+            {
+                "text": "• Kromosom tak",
+                "confidence": 0.9211
+            },
+            {
+                "text": "Fasa",
+                "confidence": 0.9997
+            },
+            {
+                "text": "Telopasa",
+                "confidence": 0.8421
+            },
+            {
+                "text": "pemoanogian seterusnya",
+                "confidence": 0.9713
+            },
+            {
+                "text": "jelas kelinatan",
+                "confidence": 0.9803
+            },
+            {
+                "text": "menyerupai",
+                "confidence": 0.9971
+            },
+            {
+                "text": "pertumbunan",
+                "confidence": 0.8963
+            },
+            {
+                "text": "kromatin",
+                "confidence": 0.944
+            },
+            {
+                "text": "Sitokinesis",
+                "confidence": 0.9995
+            },
+            {
+                "text": "Mitosis",
+                "confidence": 0.9991
+            },
+            {
+                "text": "• Sicopiasma",
+                "confidence": 0.917
+            },
+            {
+                "text": "• Fasa M",
+                "confidence": 0.9185
+            },
+            {
+                "text": "-mitosis",
+                "confidence": 0.7406
+            },
+            {
+                "text": "sicokinesis",
+                "confidence": 0.9355
+            },
+            {
+                "text": "memoanagi",
+                "confidence": 0.9734
+            },
+            {
+                "text": "m na",
+                "confidence": 0.5044
+            },
+            {
+                "text": "Selk k ak iap",
+                "confidence": 0.5574
+            },
+            {
+                "text": "satu mengandungi",
+                "confidence": 0.9965
+            },
+            {
+                "text": "ukieus yg memiliki",
+                "confidence": 0.8589
+            },
+            {
+                "text": "ar memperoien",
+                "confidence": 0.9367
+            },
+            {
+                "text": "aner,nutrien",
+                "confidence": 0.9434
+            },
+            {
+                "text": "in ug diperiu",
+                "confidence": 0.9697
+            },
+            {
+                "text": "• Mitosis",
+                "confidence": 0.8952
+            },
+            {
+                "text": "psotond-",
+                "confidence": 0.6251
+            },
+            {
+                "text": "Metarasa",
+                "confidence": 0.8365
+            },
+            {
+                "text": "apaso",
+                "confidence": 0.8516
+            }
+        ],
+        "full_text": "Mis Kromo Peringkat² membran nukieus sentromer • Kromatid yg Profasa Kromatid kemoar set kre MITOSIS sontrio memorah. pIm Kellhatan bertento Dolen dilinat melalui (no lru • Kromosom menjadi padat dan yaooy berpriin me  t •mempaiki tísu rosak pendek mikroskop canaya sngasip oh sos Bercantum pada teruvai. • pembiakan aseks bo •setiap kromosom terdiri drp dua organisma unisel ivamecium Debenang cemnar • Di dim sitoplasma, muia cerbencuk dan memanjang antaro pembanagian sei ye melibaikan pembanagian nukleus sentriol berpindan ke • Bermuia ar la sbnd   l b s au • sintesis DNA • Pada peringkat axnir, sentromer dan jenis kromosom yang sama dengan induk Fasa S • DNA menjalankan dan Metafasa Kromoso sebars pada • Setiap kromosom ug suatu tempon bermuianya mg serindus peringrat sei panuru dinasikan soningga seiesa. memoanagi dan mengracikan 2 sei anak dua kromosom seiras yang disebut kromutia kemoar dan mengandungi salinan kromosom molekul •gentian geien Kitar Sel •sei muia mendapatkan dan ONA yg seiras berpautdi sentromer. Fasa • sel terus mombesardan kekal aktif secava metabolik. dengan kroma • Kromatd antara s sintesis banan yang diperiukan G2 Metafas Fasa sitbkinesis G1 mula m DNA •protein dan organel spt mitokondria dan Kiovoplas disintesis MiOSIS dan m embuar persiapan •Kadar metabolisme teraknir mompasuki peringkat sel↑ • Kromosom tak Fasa Telopasa pemoanogian seterusnya jelas kelinatan menyerupai pertumbunan kromatin Sitokinesis Mitosis • Sicopiasma • Fasa M -mitosis sicokinesis memoanagi m na Selk k ak iap satu mengandungi ukieus yg memiliki ar memperoien aner,nutrien in ug diperiu • Mitosis psotond- Metarasa apaso"
+    },
+    {
+        "filename": "blue_ocean.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\blue_ocean.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "cat.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\cat.jpg",
+        "extracted_text": [
+            {
+                "text": "HIGH FIVE!",
+                "confidence": 0.9976
+            },
+            {
+                "text": "imgflip.com",
+                "confidence": 0.9999
+            }
+        ],
+        "full_text": "HIGH FIVE! imgflip.com"
+    },
+    {
+        "filename": "code.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\code.jpg",
+        "extracted_text": [
+            {
+                "text": "Welcome",
+                "confidence": 0.9999
+            },
+            {
+                "text": "main.py",
+                "confidence": 0.9999
+            },
+            {
+                "text": "calculator.py",
+                "confidence": 1.0
+            },
+            {
+                "text": "calculator.py >",
+                "confidence": 0.9768
+            },
+            {
+                "text": "1",
+                "confidence": 0.9979
+            },
+            {
+                "text": "# Simple Calculator in Python",
+                "confidence": 0.9806
+            },
+            {
+                "text": "2",
+                "confidence": 0.9994
+            },
+            {
+                "text": "3",
+                "confidence": 0.9996
+            },
+            {
+                "text": "print(\"Welcome to the Simple Calculator!\")",
+                "confidence": 0.9877
+            },
+            {
+                "text": "4",
+                "confidence": 1.0
+            },
+            {
+                "text": "5",
+                "confidence": 1.0
+            },
+            {
+                "text": "def add(x, y):",
+                "confidence": 0.9983
+            },
+            {
+                "text": "6",
+                "confidence": 0.9978
+            },
+            {
+                "text": "return x + y",
+                "confidence": 0.9856
+            },
+            {
+                "text": "7",
+                "confidence": 1.0
+            },
+            {
+                "text": "8",
+                "confidence": 1.0
+            },
+            {
+                "text": "def subtract(x, y):",
+                "confidence": 0.977
+            },
+            {
+                "text": "9",
+                "confidence": 0.9999
+            },
+            {
+                "text": "return x - y",
+                "confidence": 0.9861
+            },
+            {
+                "text": "10",
+                "confidence": 1.0
+            },
+            {
+                "text": "11",
+                "confidence": 1.0
+            },
+            {
+                "text": "def multiply(x, y):",
+                "confidence": 0.9781
+            },
+            {
+                "text": "12",
+                "confidence": 1.0
+            },
+            {
+                "text": "return x * y",
+                "confidence": 0.9771
+            },
+            {
+                "text": "13",
+                "confidence": 1.0
+            },
+            {
+                "text": "14",
+                "confidence": 1.0
+            },
+            {
+                "text": "def divide(x, y):",
+                "confidence": 0.9798
+            },
+            {
+                "text": "15",
+                "confidence": 1.0
+            },
+            {
+                "text": "return x / y if y != 0 else \"Cannot divide by zero\"",
+                "confidence": 0.9801
+            },
+            {
+                "text": "16",
+                "confidence": 1.0
+            },
+            {
+                "text": "17",
+                "confidence": 1.0
+            },
+            {
+                "text": "print(\"Select operation: 1.Add 2.Subtract 3.Multiply 4.Divide\")",
+                "confidence": 0.9971
+            },
+            {
+                "text": "18",
+                "confidence": 1.0
+            },
+            {
+                "text": "19",
+                "confidence": 1.0
+            },
+            {
+                "text": "# Take input from the user and perform the operation(s) selected byt he user in the above print statement",
+                "confidence": 0.9939
+            },
+            {
+                "text": "20",
+                "confidence": 1.0
+            },
+            {
+                "text": "choice = input(\"Enter choice(1/2/3/4): \")",
+                "confidence": 0.9891
+            },
+            {
+                "text": "21",
+                "confidence": 0.9999
+            },
+            {
+                "text": "22",
+                "confidence": 1.0
+            },
+            {
+                "text": "num1 = float(input(\"Enter first number: \"))",
+                "confidence": 0.9923
+            },
+            {
+                "text": "23",
+                "confidence": 1.0
+            },
+            {
+                "text": "num2 = float(input(\"Enter second number: \"))",
+                "confidence": 0.9877
+            },
+            {
+                "text": "24",
+                "confidence": 1.0
+            },
+            {
+                "text": "25",
+                "confidence": 1.0
+            },
+            {
+                "text": "# Perform the operation(s) selected by the user",
+                "confidence": 0.9859
+            },
+            {
+                "text": "26",
+                "confidence": 0.9999
+            },
+            {
+                "text": "27",
+                "confidence": 1.0
+            },
+            {
+                "text": "if choice == '1':",
+                "confidence": 0.9482
+            },
+            {
+                "text": "28",
+                "confidence": 1.0
+            },
+            {
+                "text": "add_result = add(num1, num2)",
+                "confidence": 0.9955
+            },
+            {
+                "text": "29",
+                "confidence": 1.0
+            },
+            {
+                "text": "print(f\"The sum of {num1} and {num2} is {add_result}\")",
+                "confidence": 0.9909
+            },
+            {
+                "text": "30",
+                "confidence": 1.0
+            },
+            {
+                "text": "if choice == '2':",
+                "confidence": 0.9674
+            },
+            {
+                "text": "31",
+                "confidence": 1.0
+            },
+            {
+                "text": "subtract_result = subtract(num1, num2)",
+                "confidence": 0.9961
+            },
+            {
+                "text": "32",
+                "confidence": 1.0
+            },
+            {
+                "text": "print(f\"The difference of {num1} and {num2} is {subtract_result}\")",
+                "confidence": 0.9927
+            },
+            {
+                "text": "33",
+                "confidence": 1.0
+            },
+            {
+                "text": "if choice == '3':",
+                "confidence": 0.9801
+            },
+            {
+                "text": "34",
+                "confidence": 1.0
+            },
+            {
+                "text": "multiply_result = multiply(num1, num2)",
+                "confidence": 0.9917
+            },
+            {
+                "text": "35",
+                "confidence": 1.0
+            },
+            {
+                "text": "print(f\"The product of {num1} and {num2} is {multiply_result}\")",
+                "confidence": 0.9974
+            },
+            {
+                "text": "36",
+                "confidence": 1.0
+            },
+            {
+                "text": "if choice == '4':",
+                "confidence": 0.992
+            },
+            {
+                "text": "37",
+                "confidence": 1.0
+            }
+        ],
+        "full_text": "Welcome main.py calculator.py calculator.py > 1 # Simple Calculator in Python 2 3 print(\"Welcome to the Simple Calculator!\") 4 5 def add(x, y): 6 return x + y 7 8 def subtract(x, y): 9 return x - y 10 11 def multiply(x, y): 12 return x * y 13 14 def divide(x, y): 15 return x / y if y != 0 else \"Cannot divide by zero\" 16 17 print(\"Select operation: 1.Add 2.Subtract 3.Multiply 4.Divide\") 18 19 # Take input from the user and perform the operation(s) selected byt he user in the above print statement 20 choice = input(\"Enter choice(1/2/3/4): \") 21 22 num1 = float(input(\"Enter first number: \")) 23 num2 = float(input(\"Enter second number: \")) 24 25 # Perform the operation(s) selected by the user 26 27 if choice == '1': 28 add_result = add(num1, num2) 29 print(f\"The sum of {num1} and {num2} is {add_result}\") 30 if choice == '2': 31 subtract_result = subtract(num1, num2) 32 print(f\"The difference of {num1} and {num2} is {subtract_result}\") 33 if choice == '3': 34 multiply_result = multiply(num1, num2) 35 print(f\"The product of {num1} and {num2} is {multiply_result}\") 36 if choice == '4': 37"
+    },
+    {
+        "filename": "coffee.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\coffee.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "emerald_forest.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\emerald_forest.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "football.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\football.jpg",
+        "extracted_text": [
+            {
+                "text": "cinch",
+                "confidence": 0.9974
+            },
+            {
+                "text": "P:",
+                "confidence": 0.6673
+            },
+            {
+                "text": "utilita",
+                "confidence": 0.9567
+            },
+            {
+                "text": "Lcinch",
+                "confidence": 0.8658
+            },
+            {
+                "text": "life with power",
+                "confidence": 0.9566
+            },
+            {
+                "text": "32",
+                "confidence": 0.9964
+            },
+            {
+                "text": "MARSBET",
+                "confidence": 0.916
+            },
+            {
+                "text": "ESTE",
+                "confidence": 0.9964
+            },
+            {
+                "text": "MARSBET",
+                "confidence": 0.9998
+            }
+        ],
+        "full_text": "cinch P: utilita Lcinch life with power 32 MARSBET ESTE MARSBET"
+    },
+    {
+        "filename": "golden_retriever.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_retriever.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "golden_sunflower.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_sunflower.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "math_notes.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\math_notes.jpg",
+        "extracted_text": [
+            {
+                "text": "(一)",
+                "confidence": 0.8598
+            },
+            {
+                "text": "-199",
+                "confidence": 0.5361
+            },
+            {
+                "text": "ENG",
+                "confidence": 0.9997
+            },
+            {
+                "text": "DEL",
+                "confidence": 0.9977
+            },
+            {
+                "text": "9",
+                "confidence": 0.9999
+            },
+            {
+                "text": "8",
+                "confidence": 0.9997
+            },
+            {
+                "text": "X",
+                "confidence": 0.7478
+            },
+            {
+                "text": "1",
+                "confidence": 0.5846
+            },
+            {
+                "text": "6",
+                "confidence": 0.9999
+            },
+            {
+                "text": "① Given that",
+                "confidence": 0.9846
+            },
+            {
+                "text": "JUNE 2013-CORE 3.",
+                "confidence": 0.9627
+            },
+            {
+                "text": "4",
+                "confidence": 0.9985
+            },
+            {
+                "text": "5",
+                "confidence": 1.0
+            },
+            {
+                "text": "3",
+                "confidence": 0.9999
+            },
+            {
+                "text": "+",
+                "confidence": 0.6806
+            },
+            {
+                "text": "2sinxsin50° +sinxcos40°+ sin40°cosx = 2cosxcosSo°",
+                "confidence": 0.937
+            },
+            {
+                "text": "cos 50° = sin40°",
+                "confidence": 0.9036
+            },
+            {
+                "text": "x-4)3x4-2x3-5x-4",
+                "confidence": 0.9461
+            },
+            {
+                "text": "3x4-2x³-5x²-4",
+                "confidence": 0.9811
+            },
+            {
+                "text": "x{-4",
+                "confidence": 0.8564
+            },
+            {
+                "text": "3x2+10x",
+                "confidence": 0.9484
+            },
+            {
+                "text": "2+xp+2+xq+tx0=",
+                "confidence": 0.8369
+            },
+            {
+                "text": "x2-4",
+                "confidence": 0.8855
+            },
+            {
+                "text": "。x#±",
+                "confidence": 0.7371
+            },
+            {
+                "text": "1",
+                "confidence": 0.999
+            },
+            {
+                "text": "0",
+                "confidence": 0.9543
+            },
+            {
+                "text": "2",
+                "confidence": 1.0
+            },
+            {
+                "text": "×10",
+                "confidence": 0.9345
+            },
+            {
+                "text": "Ans",
+                "confidence": 0.9997
+            },
+            {
+                "text": "4simx(2sin50°+cos40°)= cosx(2cos S0°-sin40°)",
+                "confidence": 0.9172
+            },
+            {
+                "text": "2420+0x+x50",
+                "confidence": 0.5408
+            },
+            {
+                "text": "coSx",
+                "confidence": 0.7208
+            },
+            {
+                "text": "casx",
+                "confidence": 0.9946
+            },
+            {
+                "text": "sin 50° = cos 40°",
+                "confidence": 0.9664
+            },
+            {
+                "text": "-3x²-12x3",
+                "confidence": 0.9097
+            },
+            {
+                "text": "= tanx(2sin50°+cos40°)= 2coss0°-sin40°",
+                "confidence": 0.9519
+            },
+            {
+                "text": "0+10x³-Sx²",
+                "confidence": 0.8382
+            },
+            {
+                "text": "2sins0°+cos40°",
+                "confidence": 0.9021
+            },
+            {
+                "text": "2sinS0°+cos40°",
+                "confidence": 0.9069
+            },
+            {
+                "text": "L(x²-4)=(x+2)(x-2)",
+                "confidence": 0.9894
+            },
+            {
+                "text": "10x³",
+                "confidence": 0.868
+            },
+            {
+                "text": "a=3b=-2c=7d=8e=24",
+                "confidence": 0.982
+            },
+            {
+                "text": "'tanx=",
+                "confidence": 0.873
+            },
+            {
+                "text": "2sinu0-sin40o",
+                "confidence": 0.8677
+            },
+            {
+                "text": "⑥Hence souve tor 0≤0≤360,",
+                "confidence": 0.9494
+            },
+            {
+                "text": "x²+0x-4)3x4-2x3-5x³-0x-4",
+                "confidence": 0.9196
+            },
+            {
+                "text": "h-x0+zx<=h-tx",
+                "confidence": 0.8495
+            },
+            {
+                "text": "-3x4+0x2=12x²",
+                "confidence": 0.8818
+            },
+            {
+                "text": "3x2-2x+7",
+                "confidence": 0.9321
+            },
+            {
+                "text": "② Given that f(x)inx , x>0",
+                "confidence": 0.9741
+            },
+            {
+                "text": "... I HOPE!",
+                "confidence": 0.8069
+            },
+            {
+                "text": "sketch",
+                "confidence": 0.9575
+            },
+            {
+                "text": "= sin400",
+                "confidence": 0.9257
+            },
+            {
+                "text": "#tan40",
+                "confidence": 0.8521
+            },
+            {
+                "text": "2cos40°+cos40°",
+                "confidence": 0.9164
+            },
+            {
+                "text": "3cas400",
+                "confidence": 0.884
+            },
+            {
+                "text": "tan20=",
+                "confidence": 0.9714
+            },
+            {
+                "text": "to 1 d.p.",
+                "confidence": 0.9344
+            },
+            {
+                "text": "2cos(2θ+ 50)° = sin(20+40)°",
+                "confidence": 0.9077
+            },
+            {
+                "text": "#+an40",
+                "confidence": 0.8011
+            },
+            {
+                "text": "CHANGE THE",
+                "confidence": 0.9998
+            },
+            {
+                "text": "RANGE!",
+                "confidence": 0.9998
+            },
+            {
+                "text": "0-2x³+7x2-0x",
+                "confidence": 0.9144
+            },
+            {
+                "text": "-2x3-0x²-8x",
+                "confidence": 0.9226
+            },
+            {
+                "text": "(x)}=h",
+                "confidence": 0.8312
+            },
+            {
+                "text": "s",
+                "confidence": 0.7106
+            },
+            {
+                "text": "A",
+                "confidence": 0.9005
+            },
+            {
+                "text": "(o0nun24=02vt)ve42",
+                "confidence": 0.5418
+            },
+            {
+                "text": "0+7x2+8x-4",
+                "confidence": 0.9113
+            },
+            {
+                "text": "1(2)1=h⑨",
+                "confidence": 0.6392
+            },
+            {
+                "text": "=20 = 15.63°",
+                "confidence": 0.9009
+            },
+            {
+                "text": "+7x²+0x-28",
+                "confidence": 0.9607
+            },
+            {
+                "text": "0#8x+24",
+                "confidence": 0.8973
+            },
+            {
+                "text": "⑤y=-f(x-4)",
+                "confidence": 0.9311
+            },
+            {
+                "text": "① 0 =7.8°",
+                "confidence": 0.851
+            },
+            {
+                "text": "IT WAS",
+                "confidence": 0.9965
+            },
+            {
+                "text": "②180°+20=195.6°",
+                "confidence": 0.9938
+            },
+            {
+                "text": "=97.8",
+                "confidence": 0.9938
+            },
+            {
+                "text": "asymplote =) x=0.",
+                "confidence": 0.9252
+            },
+            {
+                "text": "O=x<= 2adwhs0",
+                "confidence": 0.5757
+            },
+            {
+                "text": "①",
+                "confidence": 0.8034
+            },
+            {
+                "text": "C",
+                "confidence": 0.8984
+            },
+            {
+                "text": "③ 360°+ 2θ = 375.6°",
+                "confidence": 0.8972
+            },
+            {
+                "text": "2",
+                "confidence": 0.9997
+            },
+            {
+                "text": "=187.8°",
+                "confidence": 0.9684
+            },
+            {
+                "text": "③",
+                "confidence": 0.5043
+            },
+            {
+                "text": "④540°+20 = 555.63 =277.°",
+                "confidence": 0.8582
+            },
+            {
+                "text": "2",
+                "confidence": 0.986
+            },
+            {
+                "text": "(0十)(1,0)",
+                "confidence": 0.7583
+            },
+            {
+                "text": "(0t)(1,0)",
+                "confidence": 0.7144
+            },
+            {
+                "text": "④ using cale, find the coords of the turning point of",
+                "confidence": 0.9791
+            },
+            {
+                "text": "②：y=-",
+                "confidence": 0.56
+            },
+            {
+                "text": "asymptote",
+                "confidence": 0.9989
+            },
+            {
+                "text": "y=f(x)=>f(x)=25xe²x-16,x∈R",
+                "confidence": 0.9398
+            },
+            {
+                "text": "y=-f(x)",
+                "confidence": 0.9929
+            },
+            {
+                "text": "(5,0)",
+                "confidence": 0.983
+            },
+            {
+                "text": "1)x==4",
+                "confidence": 0.7723
+            },
+            {
+                "text": "@",
+                "confidence": 0.8824
+            },
+            {
+                "text": "dy",
+                "confidence": 0.9993
+            },
+            {
+                "text": "dx",
+                "confidence": 0.7908
+            },
+            {
+                "text": "⇒ vu,+uv, = (ex)(50x)+(25x²)(2ex)",
+                "confidence": 0.8376
+            },
+            {
+                "text": "reflect in the x-axis!",
+                "confidence": 0.9654
+            },
+            {
+                "text": "Youve made this mistake",
+                "confidence": 0.9202
+            },
+            {
+                "text": "means you",
+                "confidence": 0.9983
+            },
+            {
+                "text": "(5,0)",
+                "confidence": 0.9077
+            },
+            {
+                "text": "(015)",
+                "confidence": 0.7598
+            },
+            {
+                "text": "(-5,0)",
+                "confidence": 0.9167
+            },
+            {
+                "text": "(0,-",
+                "confidence": 0.7614
+            },
+            {
+                "text": "V=e2xv'=2ex",
+                "confidence": 0.7857
+            },
+            {
+                "text": "u=25x²",
+                "confidence": 0.9766
+            },
+            {
+                "text": "u'=50x",
+                "confidence": 0.9831
+            },
+            {
+                "text": "50xe²x+ 50x²e2x",
+                "confidence": 0.8993
+            },
+            {
+                "text": "(txOs +x0s)x2∂",
+                "confidence": 0.7765
+            },
+            {
+                "text": "Given 2cos(x+50)°≡sin(x+40)°",
+                "confidence": 0.9463
+            },
+            {
+                "text": "betore!",
+                "confidence": 0.9727
+            },
+            {
+                "text": "7",
+                "confidence": 0.9497
+            },
+            {
+                "text": "50x(e²x+xex)",
+                "confidence": 0.9372
+            },
+            {
+                "text": "OR",
+                "confidence": 0.6632
+            },
+            {
+                "text": "50xe²x(1+x)",
+                "confidence": 0.9262
+            },
+            {
+                "text": "@Show, with using a calculator (who even does that?) that",
+                "confidence": 0.9887
+            },
+            {
+                "text": "(x+1)x∂x0s=0",
+                "confidence": 0.883
+            },
+            {
+                "text": "91-=h 050=x5",
+                "confidence": 0.906
+            },
+            {
+                "text": "01-16",
+                "confidence": 0.9733
+            },
+            {
+                "text": "tanx°=#tan40°",
+                "confidence": 0.7715
+            },
+            {
+                "text": "50, 50xex≠0 or",
+                "confidence": 0.9259
+            },
+            {
+                "text": "1+x=0",
+                "confidence": 0.9788
+            },
+            {
+                "text": "Coords (-1,25e-²-16)",
+                "confidence": 0.9239
+            },
+            {
+                "text": "y=25(-1)e2(-1)_16",
+                "confidence": 0.9145
+            },
+            {
+                "text": "x=-1",
+                "confidence": 0.964
+            },
+            {
+                "text": "So..",
+                "confidence": 0.8309
+            },
+            {
+                "text": "= 25e2 -16",
+                "confidence": 0.8315
+            },
+            {
+                "text": "⑥ Show that f(x) >o can be wniten as",
+                "confidence": 0.9197
+            },
+            {
+                "text": "2(cosxcasSso-sinxsins0) = sinxcas40°+sin40cosx*",
+                "confidence": 0.9276
+            },
+            {
+                "text": "©Iteration formula:",
+                "confidence": 0.9441
+            },
+            {
+                "text": "x=±",
+                "confidence": 0.9397
+            },
+            {
+                "text": "4",
+                "confidence": 0.9604
+            },
+            {
+                "text": "5",
+                "confidence": 0.9946
+            },
+            {
+                "text": "= 2cosxcos50°- sin4ocasx = 2sinsin so° + singcosuo°",
+                "confidence": 0.8306
+            },
+            {
+                "text": "2cosxcos50°-2sinxsins0° -sinxcos40° +sin40*cosx*",
+                "confidence": 0.9245
+            },
+            {
+                "text": "cosx(2cos50°-sin40°)= sinx(2sins0°+co540°)",
+                "confidence": 0.9545
+            },
+            {
+                "text": "cosx(200sS0°-sin40°)",
+                "confidence": 0.8584
+            },
+            {
+                "text": "casx(2cas50°-sin40°)",
+                "confidence": 0.91
+            },
+            {
+                "text": "=) tanx(2tan",
+                "confidence": 0.967
+            },
+            {
+                "text": "x1=0.485,x2=0.492,x3=0.489",
+                "confidence": 0.9106
+            },
+            {
+                "text": "@ Estimate for a to 2d.p.",
+                "confidence": 0.9701
+            },
+            {
+                "text": "xn+1=",
+                "confidence": 0.9708
+            },
+            {
+                "text": "x₀ = 0.s",
+                "confidence": 0.8303
+            },
+            {
+                "text": "(f(x)=0 has the",
+                "confidence": 0.9505
+            },
+            {
+                "text": "16=25x2e2x",
+                "confidence": 0.8049
+            },
+            {
+                "text": "root a, where",
+                "confidence": 0.9062
+            },
+            {
+                "text": "25",
+                "confidence": 0.8135
+            },
+            {
+                "text": "25",
+                "confidence": 0.9619
+            },
+            {
+                "text": "=±",
+                "confidence": 0.8005
+            },
+            {
+                "text": "=x",
+                "confidence": 0.9297
+            },
+            {
+                "text": "16",
+                "confidence": 0.8658
+            },
+            {
+                "text": "2s",
+                "confidence": 0.9661
+            },
+            {
+                "text": "3",
+                "confidence": 0.5187
+            },
+            {
+                "text": "=x{e{x",
+                "confidence": 0.74
+            },
+            {
+                "text": "=xe",
+                "confidence": 0.9939
+            },
+            {
+                "text": "ex",
+                "confidence": 0.9934
+            },
+            {
+                "text": "x",
+                "confidence": 0.8985
+            },
+            {
+                "text": "$e-x=x",
+                "confidence": 0.8754
+            },
+            {
+                "text": "REVISE",
+                "confidence": 0.9801
+            },
+            {
+                "text": "se",
+                "confidence": 0.9498
+            },
+            {
+                "text": "4-0.55",
+                "confidence": 0.966
+            },
+            {
+                "text": "=0.461",
+                "confidence": 0.9095
+            },
+            {
+                "text": "as0.s).",
+                "confidence": 0.7073
+            },
+            {
+                "text": "ex",
+                "confidence": 0.9952
+            },
+            {
+                "text": "THIS",
+                "confidence": 0.9991
+            },
+            {
+                "text": "f(0.485)=-0.487 f(0.49s)=0.485 → sign change, so a =0.49,",
+                "confidence": 0.9623
+            },
+            {
+                "text": "must lie",
+                "confidence": 0.982
+            },
+            {
+                "text": "betreen.",
+                "confidence": 0.9647
+            }
+        ],
+        "full_text": "(一) -199 ENG DEL 9 8 X 1 6 ① Given that JUNE 2013-CORE 3. 4 5 3 + 2sinxsin50° +sinxcos40°+ sin40°cosx = 2cosxcosSo° cos 50° = sin40° x-4)3x4-2x3-5x-4 3x4-2x³-5x²-4 x{-4 3x2+10x 2+xp+2+xq+tx0= x2-4 。x#± 1 0 2 ×10 Ans 4simx(2sin50°+cos40°)= cosx(2cos S0°-sin40°) 2420+0x+x50 coSx casx sin 50° = cos 40° -3x²-12x3 = tanx(2sin50°+cos40°)= 2coss0°-sin40° 0+10x³-Sx² 2sins0°+cos40° 2sinS0°+cos40° L(x²-4)=(x+2)(x-2) 10x³ a=3b=-2c=7d=8e=24 'tanx= 2sinu0-sin40o ⑥Hence souve tor 0≤0≤360, x²+0x-4)3x4-2x3-5x³-0x-4 h-x0+zx<=h-tx -3x4+0x2=12x² 3x2-2x+7 ② Given that f(x)inx , x>0 ... I HOPE! sketch = sin400 #tan40 2cos40°+cos40° 3cas400 tan20= to 1 d.p. 2cos(2θ+ 50)° = sin(20+40)° #+an40 CHANGE THE RANGE! 0-2x³+7x2-0x -2x3-0x²-8x (x)}=h s A (o0nun24=02vt)ve42 0+7x2+8x-4 1(2)1=h⑨ =20 = 15.63° +7x²+0x-28 0#8x+24 ⑤y=-f(x-4) ① 0 =7.8° IT WAS ②180°+20=195.6° =97.8 asymplote =) x=0. O=x<= 2adwhs0 ① C ③ 360°+ 2θ = 375.6° 2 =187.8° ③ ④540°+20 = 555.63 =277.° 2 (0十)(1,0) (0t)(1,0) ④ using cale, find the coords of the turning point of ②：y=- asymptote y=f(x)=>f(x)=25xe²x-16,x∈R y=-f(x) (5,0) 1)x==4 @ dy dx ⇒ vu,+uv, = (ex)(50x)+(25x²)(2ex) reflect in the x-axis! Youve made this mistake means you (5,0) (015) (-5,0) (0,- V=e2xv'=2ex u=25x² u'=50x 50xe²x+ 50x²e2x (txOs +x0s)x2∂ Given 2cos(x+50)°≡sin(x+40)° betore! 7 50x(e²x+xex) OR 50xe²x(1+x) @Show, with using a calculator (who even does that?) that (x+1)x∂x0s=0 91-=h 050=x5 01-16 tanx°=#tan40° 50, 50xex≠0 or 1+x=0 Coords (-1,25e-²-16) y=25(-1)e2(-1)_16 x=-1 So.. = 25e2 -16 ⑥ Show that f(x) >o can be wniten as 2(cosxcasSso-sinxsins0) = sinxcas40°+sin40cosx* ©Iteration formula: x=± 4 5 = 2cosxcos50°- sin4ocasx = 2sinsin so° + singcosuo° 2cosxcos50°-2sinxsins0° -sinxcos40° +sin40*cosx* cosx(2cos50°-sin40°)= sinx(2sins0°+co540°) cosx(200sS0°-sin40°) casx(2cas50°-sin40°) =) tanx(2tan x1=0.485,x2=0.492,x3=0.489 @ Estimate for a to 2d.p. xn+1= x₀ = 0.s (f(x)=0 has the 16=25x2e2x root a, where 25 25 =± =x 16 2s 3 =x{e{x =xe ex x $e-x=x REVISE se 4-0.55 =0.461 as0.s). ex THIS f(0.485)=-0.487 f(0.49s)=0.485 → sign change, so a =0.49, must lie betreen."
+    },
+    {
+        "filename": "mountain.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\mountain.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "nasa_rocket.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\nasa_rocket.jpg",
+        "extracted_text": [
+            {
+                "text": "Te-ivsn",
+                "confidence": 0.5056
+            },
+            {
+                "text": "MERIC",
+                "confidence": 0.9497
+            },
+            {
+                "text": "FASA",
+                "confidence": 0.6286
+            },
+            {
+                "text": "ue",
+                "confidence": 0.5171
+            }
+        ],
+        "full_text": "Te-ivsn MERIC FASA ue"
+    },
+    {
+        "filename": "neon_cyberpunk.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\neon_cyberpunk.jpg",
+        "extracted_text": [
+            {
+                "text": "電腦都市",
+                "confidence": 0.9072
+            },
+            {
+                "text": "電都市",
+                "confidence": 0.9462
+            },
+            {
+                "text": "ホログ街",
+                "confidence": 0.8438
+            },
+            {
+                "text": "ホログラ",
+                "confidence": 0.991
+            },
+            {
+                "text": "ラオ院",
+                "confidence": 0.6583
+            },
+            {
+                "text": "DDA",
+                "confidence": 0.5711
+            },
+            {
+                "text": "ホログラム",
+                "confidence": 0.9855
+            },
+            {
+                "text": "Xー山",
+                "confidence": 0.5535
+            },
+            {
+                "text": "ネオン街",
+                "confidence": 0.9746
+            },
+            {
+                "text": "191",
+                "confidence": 0.5703
+            },
+            {
+                "text": "和口グラム",
+                "confidence": 0.8463
+            },
+            {
+                "text": "ホログラム",
+                "confidence": 0.9542
+            },
+            {
+                "text": "RAMENBAR",
+                "confidence": 0.9996
+            },
+            {
+                "text": "3-%06",
+                "confidence": 0.6941
+            },
+            {
+                "text": "ARCADE",
+                "confidence": 0.998
+            },
+            {
+                "text": "JEWe",
+                "confidence": 0.6083
+            },
+            {
+                "text": "7カ业",
+                "confidence": 0.7835
+            }
+        ],
+        "full_text": "電腦都市 電都市 ホログ街 ホログラ ラオ院 DDA ホログラム Xー山 ネオン街 191 和口グラム ホログラム RAMENBAR 3-%06 ARCADE JEWe 7カ业"
+    },
+    {
+        "filename": "pepperoni_pizza.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\pepperoni_pizza.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "purple_nebula.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\purple_nebula.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "red_supercar.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\red_supercar.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "extracted_text": [
+            {
+                "text": "COLKCO",
+                "confidence": 0.7382
+            }
+        ],
+        "full_text": "COLKCO"
+    },
+    {
+        "filename": "vintage_camera.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\vintage_camera.jpg",
+        "extracted_text": [
+            {
+                "text": "A5A",
+                "confidence": 0.9922
+            },
+            {
+                "text": "OLYMPUS",
+                "confidence": 0.9999
+            },
+            {
+                "text": "O-W1",
+                "confidence": 0.6875
+            },
+            {
+                "text": "OLYMPUS",
+                "confidence": 0.9376
+            },
+            {
+                "text": "ZUIKO",
+                "confidence": 0.9939
+            },
+            {
+                "text": "OLYMPUS",
+                "confidence": 0.9999
+            },
+            {
+                "text": "ZUIKO",
+                "confidence": 0.9957
+            },
+            {
+                "text": "wwG=3",
+                "confidence": 0.621
+            },
+            {
+                "text": "81:1",
+                "confidence": 0.8615
+            }
+        ],
+        "full_text": "A5A OLYMPUS O-W1 OLYMPUS ZUIKO OLYMPUS ZUIKO wwG=3 81:1"
+    },
+    {
+        "filename": "WIN_20261016_21_52_16_Pro.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "among-us-vicious-smile-512x512.png",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\among-us-vicious-smile-512x512.png",
+        "extracted_text": [
+            {
+                "text": "A",
+                "confidence": 0.8996
+            }
+        ],
+        "full_text": "A"
+    },
+    {
+        "filename": "triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "Iron-Man-featured-image.avif",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\Iron-Man-featured-image.avif",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "Screenshot 2026-11-20 013944.png",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
+        "extracted_text": [],
+        "full_text": ""
+    },
+    {
+        "filename": "Screenshot 2026-11-24 142742.png",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
+        "extracted_text": [],
+        "full_text": ""
+    }
+]

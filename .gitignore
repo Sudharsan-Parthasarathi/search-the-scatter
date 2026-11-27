@@ -1,0 +1,9 @@
+.venv/
+model_cache/
+__pycache__/
+*.py[cod]
+.env
+*.log
+*.pdf
+*.pptx
+data/static/

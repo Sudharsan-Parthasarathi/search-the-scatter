@@ -1,0 +1,1277 @@
+[
+    {
+        "filename": "aiml.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\aiml.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#0D2C48",
+                "rgb": [
+                    13,
+                    44,
+                    72
+                ],
+                "percentage": 62.34
+            },
+            {
+                "hex": "#144D70",
+                "rgb": [
+                    20,
+                    77,
+                    112
+                ],
+                "percentage": 20.7
+            },
+            {
+                "hex": "#0C2A45",
+                "rgb": [
+                    12,
+                    42,
+                    69
+                ],
+                "percentage": 8.88
+            },
+            {
+                "hex": "#0C2C48",
+                "rgb": [
+                    12,
+                    44,
+                    72
+                ],
+                "percentage": 4.27
+            },
+            {
+                "hex": "#0D2C47",
+                "rgb": [
+                    13,
+                    44,
+                    71
+                ],
+                "percentage": 3.8
+            }
+        ]
+    },
+    {
+        "filename": "bio notes.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\bio notes.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#D9DDDD",
+                "rgb": [
+                    217,
+                    221,
+                    221
+                ],
+                "percentage": 25.49
+            },
+            {
+                "hex": "#C8CBC7",
+                "rgb": [
+                    200,
+                    203,
+                    199
+                ],
+                "percentage": 25.35
+            },
+            {
+                "hex": "#848681",
+                "rgb": [
+                    132,
+                    134,
+                    129
+                ],
+                "percentage": 18.27
+            },
+            {
+                "hex": "#E5E4E4",
+                "rgb": [
+                    229,
+                    228,
+                    228
+                ],
+                "percentage": 15.95
+            },
+            {
+                "hex": "#EAEBED",
+                "rgb": [
+                    234,
+                    235,
+                    237
+                ],
+                "percentage": 14.95
+            }
+        ]
+    },
+    {
+        "filename": "blue_ocean.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\blue_ocean.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#E8E9E6",
+                "rgb": [
+                    232,
+                    233,
+                    230
+                ],
+                "percentage": 30.11
+            },
+            {
+                "hex": "#285D6F",
+                "rgb": [
+                    40,
+                    93,
+                    111
+                ],
+                "percentage": 20.56
+            },
+            {
+                "hex": "#81A2B5",
+                "rgb": [
+                    129,
+                    162,
+                    181
+                ],
+                "percentage": 16.65
+            },
+            {
+                "hex": "#598D9E",
+                "rgb": [
+                    89,
+                    141,
+                    158
+                ],
+                "percentage": 16.46
+            },
+            {
+                "hex": "#BACAD3",
+                "rgb": [
+                    186,
+                    202,
+                    211
+                ],
+                "percentage": 16.21
+            }
+        ]
+    },
+    {
+        "filename": "cat.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\cat.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#66687E",
+                "rgb": [
+                    102,
+                    104,
+                    126
+                ],
+                "percentage": 35.41
+            },
+            {
+                "hex": "#523F42",
+                "rgb": [
+                    82,
+                    63,
+                    66
+                ],
+                "percentage": 18.45
+            },
+            {
+                "hex": "#D0BDB9",
+                "rgb": [
+                    208,
+                    189,
+                    185
+                ],
+                "percentage": 17.35
+            },
+            {
+                "hex": "#9F8C8D",
+                "rgb": [
+                    159,
+                    140,
+                    141
+                ],
+                "percentage": 16.82
+            },
+            {
+                "hex": "#EADCD4",
+                "rgb": [
+                    234,
+                    220,
+                    212
+                ],
+                "percentage": 11.97
+            }
+        ]
+    },
+    {
+        "filename": "code.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\code.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#1F1F1F",
+                "rgb": [
+                    31,
+                    31,
+                    31
+                ],
+                "percentage": 73.32
+            },
+            {
+                "hex": "#373736",
+                "rgb": [
+                    55,
+                    55,
+                    54
+                ],
+                "percentage": 10.07
+            },
+            {
+                "hex": "#1C1C1C",
+                "rgb": [
+                    28,
+                    28,
+                    28
+                ],
+                "percentage": 6.76
+            },
+            {
+                "hex": "#201F1F",
+                "rgb": [
+                    32,
+                    31,
+                    31
+                ],
+                "percentage": 6.28
+            },
+            {
+                "hex": "#1E1F1F",
+                "rgb": [
+                    30,
+                    31,
+                    31
+                ],
+                "percentage": 3.58
+            }
+        ]
+    },
+    {
+        "filename": "coffee.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\coffee.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#BFA082",
+                "rgb": [
+                    191,
+                    160,
+                    130
+                ],
+                "percentage": 25.65
+            },
+            {
+                "hex": "#534337",
+                "rgb": [
+                    83,
+                    67,
+                    55
+                ],
+                "percentage": 23.45
+            },
+            {
+                "hex": "#F2F1F1",
+                "rgb": [
+                    242,
+                    241,
+                    241
+                ],
+                "percentage": 19.0
+            },
+            {
+                "hex": "#E1D9D3",
+                "rgb": [
+                    225,
+                    217,
+                    211
+                ],
+                "percentage": 17.76
+            },
+            {
+                "hex": "#F8F8F9",
+                "rgb": [
+                    248,
+                    248,
+                    249
+                ],
+                "percentage": 14.14
+            }
+        ]
+    },
+    {
+        "filename": "emerald_forest.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\emerald_forest.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#3C3B1B",
+                "rgb": [
+                    60,
+                    59,
+                    27
+                ],
+                "percentage": 27.89
+            },
+            {
+                "hex": "#1A180A",
+                "rgb": [
+                    26,
+                    24,
+                    10
+                ],
+                "percentage": 24.13
+            },
+            {
+                "hex": "#666635",
+                "rgb": [
+                    102,
+                    102,
+                    53
+                ],
+                "percentage": 21.49
+            },
+            {
+                "hex": "#9A965F",
+                "rgb": [
+                    154,
+                    150,
+                    95
+                ],
+                "percentage": 14.17
+            },
+            {
+                "hex": "#D1C9AA",
+                "rgb": [
+                    209,
+                    201,
+                    170
+                ],
+                "percentage": 12.32
+            }
+        ]
+    },
+    {
+        "filename": "football.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\football.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#14181D",
+                "rgb": [
+                    20,
+                    24,
+                    29
+                ],
+                "percentage": 27.95
+            },
+            {
+                "hex": "#82B045",
+                "rgb": [
+                    130,
+                    176,
+                    69
+                ],
+                "percentage": 23.48
+            },
+            {
+                "hex": "#60453B",
+                "rgb": [
+                    96,
+                    69,
+                    59
+                ],
+                "percentage": 19.58
+            },
+            {
+                "hex": "#9A8865",
+                "rgb": [
+                    154,
+                    136,
+                    101
+                ],
+                "percentage": 18.93
+            },
+            {
+                "hex": "#B1C573",
+                "rgb": [
+                    177,
+                    197,
+                    115
+                ],
+                "percentage": 10.06
+            }
+        ]
+    },
+    {
+        "filename": "golden_retriever.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_retriever.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#857F37",
+                "rgb": [
+                    133,
+                    127,
+                    55
+                ],
+                "percentage": 26.94
+            },
+            {
+                "hex": "#484618",
+                "rgb": [
+                    72,
+                    70,
+                    24
+                ],
+                "percentage": 22.37
+            },
+            {
+                "hex": "#A9A44B",
+                "rgb": [
+                    169,
+                    164,
+                    75
+                ],
+                "percentage": 22.2
+            },
+            {
+                "hex": "#C7BC59",
+                "rgb": [
+                    199,
+                    188,
+                    89
+                ],
+                "percentage": 16.71
+            },
+            {
+                "hex": "#EBD884",
+                "rgb": [
+                    235,
+                    216,
+                    132
+                ],
+                "percentage": 11.78
+            }
+        ]
+    },
+    {
+        "filename": "golden_sunflower.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_sunflower.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#ECB002",
+                "rgb": [
+                    236,
+                    176,
+                    2
+                ],
+                "percentage": 36.28
+            },
+            {
+                "hex": "#56310D",
+                "rgb": [
+                    86,
+                    49,
+                    13
+                ],
+                "percentage": 24.4
+            },
+            {
+                "hex": "#B68212",
+                "rgb": [
+                    182,
+                    130,
+                    18
+                ],
+                "percentage": 19.17
+            },
+            {
+                "hex": "#F5CB0C",
+                "rgb": [
+                    245,
+                    203,
+                    12
+                ],
+                "percentage": 10.97
+            },
+            {
+                "hex": "#BDAA43",
+                "rgb": [
+                    189,
+                    170,
+                    67
+                ],
+                "percentage": 9.17
+            }
+        ]
+    },
+    {
+        "filename": "math_notes.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\math_notes.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#C4B2A6",
+                "rgb": [
+                    196,
+                    178,
+                    166
+                ],
+                "percentage": 24.25
+            },
+            {
+                "hex": "#DCCFCD",
+                "rgb": [
+                    220,
+                    207,
+                    205
+                ],
+                "percentage": 24.19
+            },
+            {
+                "hex": "#8D735D",
+                "rgb": [
+                    141,
+                    115,
+                    93
+                ],
+                "percentage": 19.9
+            },
+            {
+                "hex": "#EADED9",
+                "rgb": [
+                    234,
+                    222,
+                    217
+                ],
+                "percentage": 16.71
+            },
+            {
+                "hex": "#E6D7D3",
+                "rgb": [
+                    230,
+                    215,
+                    211
+                ],
+                "percentage": 14.95
+            }
+        ]
+    },
+    {
+        "filename": "mountain.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\mountain.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#8E8B2C",
+                "rgb": [
+                    142,
+                    139,
+                    44
+                ],
+                "percentage": 32.22
+            },
+            {
+                "hex": "#DBD6AF",
+                "rgb": [
+                    219,
+                    214,
+                    175
+                ],
+                "percentage": 24.79
+            },
+            {
+                "hex": "#3E5234",
+                "rgb": [
+                    62,
+                    82,
+                    52
+                ],
+                "percentage": 18.84
+            },
+            {
+                "hex": "#89AC79",
+                "rgb": [
+                    137,
+                    172,
+                    121
+                ],
+                "percentage": 16.12
+            },
+            {
+                "hex": "#52875E",
+                "rgb": [
+                    82,
+                    135,
+                    94
+                ],
+                "percentage": 8.03
+            }
+        ]
+    },
+    {
+        "filename": "nasa_rocket.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\nasa_rocket.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#839BAD",
+                "rgb": [
+                    131,
+                    155,
+                    173
+                ],
+                "percentage": 32.67
+            },
+            {
+                "hex": "#3E3B39",
+                "rgb": [
+                    62,
+                    59,
+                    57
+                ],
+                "percentage": 23.98
+            },
+            {
+                "hex": "#889EB0",
+                "rgb": [
+                    136,
+                    158,
+                    176
+                ],
+                "percentage": 18.37
+            },
+            {
+                "hex": "#858B8F",
+                "rgb": [
+                    133,
+                    139,
+                    143
+                ],
+                "percentage": 12.65
+            },
+            {
+                "hex": "#C3C1BA",
+                "rgb": [
+                    195,
+                    193,
+                    186
+                ],
+                "percentage": 12.33
+            }
+        ]
+    },
+    {
+        "filename": "neon_cyberpunk.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\neon_cyberpunk.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#0E1728",
+                "rgb": [
+                    14,
+                    23,
+                    40
+                ],
+                "percentage": 25.82
+            },
+            {
+                "hex": "#382F4E",
+                "rgb": [
+                    56,
+                    47,
+                    78
+                ],
+                "percentage": 24.72
+            },
+            {
+                "hex": "#5A577F",
+                "rgb": [
+                    90,
+                    87,
+                    127
+                ],
+                "percentage": 21.24
+            },
+            {
+                "hex": "#7C7DA4",
+                "rgb": [
+                    124,
+                    125,
+                    164
+                ],
+                "percentage": 16.8
+            },
+            {
+                "hex": "#A8B5C7",
+                "rgb": [
+                    168,
+                    181,
+                    199
+                ],
+                "percentage": 11.42
+            }
+        ]
+    },
+    {
+        "filename": "pepperoni_pizza.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\pepperoni_pizza.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#66351D",
+                "rgb": [
+                    102,
+                    53,
+                    29
+                ],
+                "percentage": 25.59
+            },
+            {
+                "hex": "#1F150D",
+                "rgb": [
+                    31,
+                    21,
+                    13
+                ],
+                "percentage": 25.48
+            },
+            {
+                "hex": "#9C785C",
+                "rgb": [
+                    156,
+                    120,
+                    92
+                ],
+                "percentage": 19.67
+            },
+            {
+                "hex": "#C5AD96",
+                "rgb": [
+                    197,
+                    173,
+                    150
+                ],
+                "percentage": 17.18
+            },
+            {
+                "hex": "#DED4C5",
+                "rgb": [
+                    222,
+                    212,
+                    197
+                ],
+                "percentage": 12.06
+            }
+        ]
+    },
+    {
+        "filename": "purple_nebula.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\purple_nebula.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#231631",
+                "rgb": [
+                    35,
+                    22,
+                    49
+                ],
+                "percentage": 23.24
+            },
+            {
+                "hex": "#653F7B",
+                "rgb": [
+                    101,
+                    63,
+                    123
+                ],
+                "percentage": 21.79
+            },
+            {
+                "hex": "#060709",
+                "rgb": [
+                    6,
+                    7,
+                    9
+                ],
+                "percentage": 21.76
+            },
+            {
+                "hex": "#100C17",
+                "rgb": [
+                    16,
+                    12,
+                    23
+                ],
+                "percentage": 17.7
+            },
+            {
+                "hex": "#09090D",
+                "rgb": [
+                    9,
+                    9,
+                    13
+                ],
+                "percentage": 15.51
+            }
+        ]
+    },
+    {
+        "filename": "red_supercar.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\red_supercar.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#ECC9A8",
+                "rgb": [
+                    236,
+                    201,
+                    168
+                ],
+                "percentage": 28.23
+            },
+            {
+                "hex": "#5D4D47",
+                "rgb": [
+                    93,
+                    77,
+                    71
+                ],
+                "percentage": 22.87
+            },
+            {
+                "hex": "#2A2627",
+                "rgb": [
+                    42,
+                    38,
+                    39
+                ],
+                "percentage": 19.0
+            },
+            {
+                "hex": "#9A7C70",
+                "rgb": [
+                    154,
+                    124,
+                    112
+                ],
+                "percentage": 16.67
+            },
+            {
+                "hex": "#553332",
+                "rgb": [
+                    85,
+                    51,
+                    50
+                ],
+                "percentage": 13.24
+            }
+        ]
+    },
+    {
+        "filename": "spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "dominant_colours": [
+            {
+                "hex": "#38222D",
+                "rgb": [
+                    56,
+                    34,
+                    45
+                ],
+                "percentage": 27.16
+            },
+            {
+                "hex": "#9E5278",
+                "rgb": [
+                    158,
+                    82,
+                    120
+                ],
+                "percentage": 21.16
+            },
+            {
+                "hex": "#96578E",
+                "rgb": [
+                    150,
+                    87,
+                    142
+                ],
+                "percentage": 20.78
+            },
+            {
+                "hex": "#B75E8D",
+                "rgb": [
+                    183,
+                    94,
+                    141
+                ],
+                "percentage": 16.24
+            },
+            {
+                "hex": "#753F53",
+                "rgb": [
+                    117,
+                    63,
+                    83
+                ],
+                "percentage": 14.66
+            }
+        ]
+    },
+    {
+        "filename": "vintage_camera.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\vintage_camera.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#5B442E",
+                "rgb": [
+                    91,
+                    68,
+                    46
+                ],
+                "percentage": 27.76
+            },
+            {
+                "hex": "#1B130B",
+                "rgb": [
+                    27,
+                    19,
+                    11
+                ],
+                "percentage": 24.51
+            },
+            {
+                "hex": "#9F8C77",
+                "rgb": [
+                    159,
+                    140,
+                    119
+                ],
+                "percentage": 20.53
+            },
+            {
+                "hex": "#F7F2E7",
+                "rgb": [
+                    247,
+                    242,
+                    231
+                ],
+                "percentage": 15.86
+            },
+            {
+                "hex": "#DCD5C9",
+                "rgb": [
+                    220,
+                    213,
+                    201
+                ],
+                "percentage": 11.34
+            }
+        ]
+    },
+    {
+        "filename": "WIN_20261016_21_52_16_Pro.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#DCDACE",
+                "rgb": [
+                    220,
+                    218,
+                    206
+                ],
+                "percentage": 28.44
+            },
+            {
+                "hex": "#292D25",
+                "rgb": [
+                    41,
+                    45,
+                    37
+                ],
+                "percentage": 25.73
+            },
+            {
+                "hex": "#ABA087",
+                "rgb": [
+                    171,
+                    160,
+                    135
+                ],
+                "percentage": 17.93
+            },
+            {
+                "hex": "#F7FBF5",
+                "rgb": [
+                    247,
+                    251,
+                    245
+                ],
+                "percentage": 15.8
+            },
+            {
+                "hex": "#EBEDE6",
+                "rgb": [
+                    235,
+                    237,
+                    230
+                ],
+                "percentage": 12.1
+            }
+        ]
+    },
+    {
+        "filename": "among-us-vicious-smile-512x512.png",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\among-us-vicious-smile-512x512.png",
+        "dominant_colours": [
+            {
+                "hex": "#EE100F",
+                "rgb": [
+                    238,
+                    16,
+                    15
+                ],
+                "percentage": 33.37
+            },
+            {
+                "hex": "#73022E",
+                "rgb": [
+                    115,
+                    2,
+                    46
+                ],
+                "percentage": 25.29
+            },
+            {
+                "hex": "#0A0001",
+                "rgb": [
+                    10,
+                    0,
+                    1
+                ],
+                "percentage": 20.72
+            },
+            {
+                "hex": "#D9D9DF",
+                "rgb": [
+                    217,
+                    217,
+                    223
+                ],
+                "percentage": 19.43
+            },
+            {
+                "hex": "#931010",
+                "rgb": [
+                    147,
+                    16,
+                    16
+                ],
+                "percentage": 1.19
+            }
+        ]
+    },
+    {
+        "filename": "triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#000000",
+                "rgb": [
+                    0,
+                    0,
+                    0
+                ],
+                "percentage": 68.95
+            },
+            {
+                "hex": "#07070F",
+                "rgb": [
+                    7,
+                    7,
+                    15
+                ],
+                "percentage": 10.36
+            },
+            {
+                "hex": "#274D5B",
+                "rgb": [
+                    39,
+                    77,
+                    91
+                ],
+                "percentage": 9.98
+            },
+            {
+                "hex": "#000002",
+                "rgb": [
+                    0,
+                    0,
+                    2
+                ],
+                "percentage": 6.8
+            },
+            {
+                "hex": "#040005",
+                "rgb": [
+                    4,
+                    0,
+                    5
+                ],
+                "percentage": 3.92
+            }
+        ]
+    },
+    {
+        "filename": "Iron-Man-featured-image.avif",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\Iron-Man-featured-image.avif",
+        "dominant_colours": [
+            {
+                "hex": "#938883",
+                "rgb": [
+                    147,
+                    136,
+                    131
+                ],
+                "percentage": 28.34
+            },
+            {
+                "hex": "#333031",
+                "rgb": [
+                    51,
+                    48,
+                    49
+                ],
+                "percentage": 21.86
+            },
+            {
+                "hex": "#C2C8CF",
+                "rgb": [
+                    194,
+                    200,
+                    207
+                ],
+                "percentage": 19.41
+            },
+            {
+                "hex": "#B4B4B7",
+                "rgb": [
+                    180,
+                    180,
+                    183
+                ],
+                "percentage": 19.0
+            },
+            {
+                "hex": "#D4D6DB",
+                "rgb": [
+                    212,
+                    214,
+                    219
+                ],
+                "percentage": 11.39
+            }
+        ]
+    },
+    {
+        "filename": "Screenshot 2026-11-20 013944.png",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
+        "dominant_colours": [
+            {
+                "hex": "#4E6050",
+                "rgb": [
+                    78,
+                    96,
+                    80
+                ],
+                "percentage": 25.94
+            },
+            {
+                "hex": "#628B79",
+                "rgb": [
+                    98,
+                    139,
+                    121
+                ],
+                "percentage": 23.32
+            },
+            {
+                "hex": "#202427",
+                "rgb": [
+                    32,
+                    36,
+                    39
+                ],
+                "percentage": 19.6
+            },
+            {
+                "hex": "#333632",
+                "rgb": [
+                    51,
+                    54,
+                    50
+                ],
+                "percentage": 17.96
+            },
+            {
+                "hex": "#573821",
+                "rgb": [
+                    87,
+                    56,
+                    33
+                ],
+                "percentage": 13.19
+            }
+        ]
+    },
+    {
+        "filename": "Screenshot 2026-11-24 142742.png",
+        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
+        "dominant_colours": [
+            {
+                "hex": "#484023",
+                "rgb": [
+                    72,
+                    64,
+                    35
+                ],
+                "percentage": 29.12
+            },
+            {
+                "hex": "#5A502D",
+                "rgb": [
+                    90,
+                    80,
+                    45
+                ],
+                "percentage": 22.05
+            },
+            {
+                "hex": "#332A16",
+                "rgb": [
+                    51,
+                    42,
+                    22
+                ],
+                "percentage": 20.82
+            },
+            {
+                "hex": "#6F623A",
+                "rgb": [
+                    111,
+                    98,
+                    58
+                ],
+                "percentage": 16.74
+            },
+            {
+                "hex": "#88764D",
+                "rgb": [
+                    136,
+                    118,
+                    77
+                ],
+                "percentage": 11.26
+            }
+        ]
+    }
+]

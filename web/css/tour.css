@@ -1,0 +1,428 @@
+/* ============================================================
+   ZERO-TEXT INTERACTIVE DEMO TOUR STYLESHEET (tour.css)
+   ============================================================ */
+
+/* 1. Backdrop Overlay:
+   Blurs and darkens the entire interface behind the tour.
+*/
+/* 1. Backdrop Overlay:
+   Clean semi-transparent backdrop without GPU blur artifacts.
+*/
+.tour-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(4, 7, 16, 0.82);
+  z-index: 99990;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, background 0.3s ease;
+}
+
+.tour-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Full-screen Canvases (3D Celestial Galaxy & 2D Star Map):
+   The 3D celestial universe and 2D map remain completely visible, bright, rotating and interactive!
+*/
+body.tour-view-canvas .tour-backdrop {
+  background: rgba(4, 7, 16, 0.08) !important;
+  pointer-events: none !important;
+  clip-path: none !important;
+}
+
+body.tour-view-canvas .tour-spotlight {
+  display: none !important;
+}
+
+/* For galaxy controls step: soft ambient backdrop so 3D stars are completely visible */
+body.tour-view-controls .tour-backdrop {
+  background: rgba(4, 7, 16, 0.25) !important;
+}
+
+/* 2. Spotlight Frame:
+   Positioned precisely over the target element with a glowing neon border.
+*/
+.tour-spotlight {
+  position: fixed;
+  z-index: 99995;
+  pointer-events: none;
+  border: 2px solid var(--accent-cyan, #00f5d4);
+  border-radius: 12px;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 25px rgba(0, 245, 212, 0.85),
+              0 0 50px rgba(247, 37, 133, 0.4),
+              inset 0 0 15px rgba(0, 245, 212, 0.25);
+  animation: tourGlowPulse 2s ease infinite alternate;
+}
+
+.tour-spotlight.visible {
+  opacity: 1;
+}
+
+@keyframes tourGlowPulse {
+  0% {
+    box-shadow: 0 0 20px rgba(0, 245, 212, 0.6),
+                0 0 35px rgba(0, 245, 212, 0.25);
+    border-color: #00f5d4;
+  }
+  100% {
+    box-shadow: 0 0 35px rgba(0, 245, 212, 0.95),
+                0 0 65px rgba(247, 37, 133, 0.5);
+    border-color: #70e1d1;
+  }
+}
+
+/* 3. The Active Target Element:
+   Elevated so it sits completely ABOVE the blurred backdrop!
+*/
+.tour-highlight-active {
+  z-index: 99996 !important;
+  pointer-events: auto !important;
+  box-shadow: 0 0 25px rgba(0, 245, 212, 0.6) !important;
+  border-radius: 10px;
+}
+
+/* Ensure HUD controls stay in absolute bottom-left position and visible */
+.galaxy-hud.tour-highlight-active,
+body.tour-view-controls .galaxy-hud {
+  position: absolute !important;
+  bottom: 20px !important;
+  left: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 99996 !important;
+  width: auto !important;
+  max-width: fit-content !important;
+}
+
+/* Elevate header, search-hub, viewport, and modals when their children are highlighted */
+body.tour-active-header .app-header {
+  z-index: 99995 !important;
+}
+
+body.tour-active-search .search-hub {
+  z-index: 99995 !important;
+}
+
+body.tour-active-viewport .main-viewport,
+body.tour-view-canvas .main-viewport,
+body.tour-view-controls .main-viewport {
+  z-index: 99995 !important;
+}
+
+body.tour-active-modal .modal-overlay.open,
+body.tour-active-modal #modal-benchmark[style*="display: flex"],
+body.tour-active-modal #modal-benchmark[style*="display:flex"] {
+  z-index: 99996 !important;
+}
+
+/* 4. Tour Presenter Card */
+.tour-card {
+  position: fixed;
+  z-index: 100010;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  background: linear-gradient(135deg, rgba(13, 20, 38, 0.98) 0%, rgba(20, 15, 35, 0.98) 100%);
+  border: 1px solid rgba(0, 245, 212, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95),
+              0 0 40px rgba(0, 245, 212, 0.35),
+              inset 0 0 20px rgba(0, 245, 212, 0.08);
+  padding: 22px 24px;
+  color: #fff;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, top 0.35s cubic-bezier(0.16, 1, 0.3, 1), left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tour-card.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Card Header */
+.tour-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.tour-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-cyan, #00f5d4);
+  background: rgba(0, 245, 212, 0.12);
+  border: 1px solid rgba(0, 245, 212, 0.35);
+  border-radius: 12px;
+}
+
+.tour-close-btn {
+  background: transparent;
+  border: none;
+  color: #8b9bb4;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.tour-close-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Card Content */
+.tour-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 0 0 8px 0;
+  background: linear-gradient(135deg, #ffffff 40%, #00f5d4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.02em;
+}
+
+.tour-description {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #c0cdf0;
+  margin: 0 0 16px 0;
+  min-height: 58px;
+}
+
+.tour-description b,
+.tour-description strong {
+  color: #00f5d4;
+  font-weight: 700;
+}
+
+.tour-description i {
+  color: #ffd166;
+  font-style: normal;
+}
+
+/* Stepper Dots */
+.tour-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.25s ease;
+}
+
+.tour-dot:hover {
+  background: rgba(0, 245, 212, 0.6);
+  transform: scale(1.3);
+}
+
+.tour-dot.active {
+  background: var(--accent-cyan, #00f5d4);
+  width: 22px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.8);
+}
+
+/* Footer & Buttons */
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tour-left-controls,
+.tour-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-btn {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid transparent;
+}
+
+.tour-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.tour-btn-primary {
+  background: linear-gradient(135deg, #00f5d4 0%, #00b4d8 100%);
+  color: #070c18;
+  border: none;
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.4);
+}
+
+.tour-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.7);
+}
+
+.tour-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.tour-btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border-color: rgba(0, 245, 212, 0.4);
+}
+
+.tour-timer-badge {
+  background: rgba(0, 245, 212, 0.2);
+  color: #00f5d4;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+/* 5. Jump Menu Drawer */
+.tour-jump-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 15, 30, 0.98);
+  border-radius: 16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: tourFadeIn 0.2s ease;
+}
+
+@keyframes tourFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.tour-jump-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #00f5d4;
+  font-size: 0.95rem;
+}
+
+.tour-jump-close {
+  background: transparent;
+  border: none;
+  color: #8b9bb4;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.tour-jump-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tour-jump-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tour-jump-item:hover {
+  background: rgba(0, 245, 212, 0.12);
+  border-color: rgba(0, 245, 212, 0.35);
+}
+
+.tour-jump-item.active {
+  background: rgba(0, 245, 212, 0.2);
+  border-color: var(--accent-cyan, #00f5d4);
+}
+
+.jump-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent-cyan, #00f5d4);
+  width: 20px;
+}
+
+.jump-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.jump-title {
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.jump-tag {
+  font-size: 0.65rem;
+  color: #8b9bb4;
+  text-transform: uppercase;
+}
+
+/* 6. Header Launch Button Pulse */
+.btn-tour-pulse {
+  background: linear-gradient(135deg, rgba(0, 245, 212, 0.15) 0%, rgba(247, 37, 133, 0.15) 100%) !important;
+  border: 1px solid rgba(0, 245, 212, 0.5) !important;
+  color: #00f5d4 !important;
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.25);
+  transition: all 0.25s;
+}
+
+.btn-tour-pulse:hover {
+  box-shadow: 0 0 22px rgba(0, 245, 212, 0.55), 0 0 30px rgba(247, 37, 133, 0.3);
+  transform: translateY(-1px);
+}
