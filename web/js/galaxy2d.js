@@ -61,29 +61,31 @@ class Galaxy2D {
 
   fitView() {
     if (!this.items.length) {
-      this.offsetX = this.width / 2;
-      this.offsetY = this.height / 2;
+      this.offsetX = (this.width || window.innerWidth) / 2;
+      this.offsetY = (this.height || window.innerHeight) / 2;
       this.scale = 1.0;
       return;
     }
 
-    const xs = this.items.map(it => it.x ?? 0);
-    const ys = this.items.map(it => it.y ?? 0);
+    const xs = this.items.map(it => it.x ?? it.x3d ?? 0);
+    const ys = this.items.map(it => it.y ?? it.y3d ?? 0);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
 
     const spanX = maxX - minX || 1;
     const spanY = maxY - minY || 1;
 
-    const margin = 90;
-    const scaleX = (this.width - margin * 2) / spanX;
-    const scaleY = (this.height - margin * 2) / spanY;
+    const w = this.width > 100 ? this.width : (window.innerWidth || 1000);
+    const h = this.height > 100 ? this.height : (window.innerHeight || 800);
+    const margin = 100;
+    const scaleX = Math.max(8, (w - margin * 2) / spanX);
+    const scaleY = Math.max(8, (h - margin * 2) / spanY);
     this.scale = Math.min(scaleX, scaleY, 70);
 
     const midX = (minX + maxX) / 2;
     const midY = (minY + maxY) / 2;
-    this.offsetX = this.width / 2 - midX * this.scale;
-    this.offsetY = this.height / 2 + midY * this.scale;
+    this.offsetX = w / 2 - midX * this.scale;
+    this.offsetY = h / 2 + midY * this.scale;
   }
 
   focusItem(item) {

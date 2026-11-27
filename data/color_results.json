@@ -1273,5 +1273,56 @@
                 "percentage": 11.26
             }
         ]
+    },
+    {
+        "filename": "2164883-2000x1191-desktop-hd-hogwarts-castle-wallpaper-image.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\2164883-2000x1191-desktop-hd-hogwarts-castle-wallpaper-image.jpg",
+        "dominant_colours": [
+            {
+                "hex": "#0E1418",
+                "rgb": [
+                    14,
+                    20,
+                    24
+                ],
+                "percentage": 28.88
+            },
+            {
+                "hex": "#070C0C",
+                "rgb": [
+                    7,
+                    12,
+                    12
+                ],
+                "percentage": 23.14
+            },
+            {
+                "hex": "#16202A",
+                "rgb": [
+                    22,
+                    32,
+                    42
+                ],
+                "percentage": 21.4
+            },
+            {
+                "hex": "#273443",
+                "rgb": [
+                    39,
+                    52,
+                    67
+                ],
+                "percentage": 18.42
+            },
+            {
+                "hex": "#586980",
+                "rgb": [
+                    88,
+                    105,
+                    128
+                ],
+                "percentage": 8.16
+            }
+        ]
     }
 ]

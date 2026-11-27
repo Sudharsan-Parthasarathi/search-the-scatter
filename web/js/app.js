@@ -348,12 +348,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateAllViews() {
     if (state.selectedItem) {
-      galaxy3d.selectedItem = state.selectedItem;
-      galaxy2d.selectedItem = state.selectedItem;
+      if (galaxy3d) galaxy3d.selectedItem = state.selectedItem;
+      if (galaxy2d) galaxy2d.selectedItem = state.selectedItem;
     }
-    galaxy3d.setItems(state.displayedImages);
-    galaxy2d.setItems(state.displayedImages);
-    renderGrid(state.displayedImages);
+    try {
+      if (galaxy3d) galaxy3d.setItems(state.displayedImages);
+    } catch (e3d) {
+      console.warn('[ZeroText] 3D galaxy update notice:', e3d);
+    }
+    try {
+      if (galaxy2d) galaxy2d.setItems(state.displayedImages);
+    } catch (e2d) {
+      console.warn('[ZeroText] 2D star map update notice:', e2d);
+    }
+    try {
+      renderGrid(state.displayedImages);
+    } catch (egrid) {
+      console.warn('[ZeroText] Gallery grid update notice:', egrid);
+    }
   }
 
   // -------------------------------------------------------------
@@ -511,8 +523,23 @@ document.addEventListener('DOMContentLoaded', () => {
     el.viewGalaxy2d.classList.toggle('active', viewName === 'galaxy2d');
     el.viewGrid.classList.toggle('active', viewName === 'grid');
 
-    if (viewName === 'galaxy3d') galaxy3d.resize();
-    if (viewName === 'galaxy2d') galaxy2d.resize();
+    if (viewName === 'galaxy3d' && galaxy3d) {
+      if ((!galaxy3d.items || !galaxy3d.items.length) && state.displayedImages.length) {
+        galaxy3d.setItems(state.displayedImages);
+      }
+      galaxy3d.resize();
+    }
+    if (viewName === 'galaxy2d' && galaxy2d) {
+      if ((!galaxy2d.items || !galaxy2d.items.length) && state.displayedImages.length) {
+        galaxy2d.setItems(state.displayedImages);
+      }
+      galaxy2d.resize();
+      galaxy2d.fitView();
+      galaxy2d.render();
+    }
+    if (viewName === 'grid') {
+      renderGrid(state.displayedImages);
+    }
   }
 
   el.tabGalaxy3d.addEventListener('click', () => setView('galaxy3d'));
