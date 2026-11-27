@@ -315,8 +315,8 @@ class Galaxy3D {
       mesh.position.set(item.nx, item.ny, item.nz);
       mesh.userData = { item };
 
-      // Radiant Halo
-      const haloGeo = new THREE.RingGeometry(baseRadius * 1.2, baseRadius * (isSelected ? 2.3 : (isTopMatch ? 2.0 : 1.6)), 32);
+      // Radiant Halo (normalized unit ring matching mesh scale)
+      const haloGeo = new THREE.RingGeometry(1.2, isSelected ? 2.0 : (isTopMatch ? 1.8 : 1.5), 32);
       const haloMat = new THREE.MeshBasicMaterial({
         color: isSelected ? 0x70e1d1 : colorHex,
         transparent: true,

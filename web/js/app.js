@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Full Galaxy toggle
     btnToggleSearchBar: document.getElementById('btn-toggle-search-bar'),
-    searchHub: document.querySelector('.search-hub'),
+    searchHub: document.getElementById('hero-search-hub') || document.querySelector('.search-hub, .hero-search-hub'),
 
     // View tabs
     tabGalaxy3d: document.getElementById('tab-galaxy3d'),
@@ -232,8 +232,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setFullGalaxyMode(enableFullMode) {
     isSearchVisible = !enableFullMode;
-    if (el.searchHub) {
-      el.searchHub.style.display = isSearchVisible ? 'block' : 'none';
+    const hub = el.searchHub || document.getElementById('hero-search-hub');
+    if (hub) {
+      hub.style.display = isSearchVisible ? 'flex' : 'none';
     }
     if (el.btnToggleSearchBar) {
       el.btnToggleSearchBar.innerHTML = isSearchVisible ? '<span>🌌</span> Full Galaxy Mode' : '<span>🔍</span> Show Search Bar';
