@@ -331,7 +331,7 @@ def hybrid_search(query):
 
         total_weight = sum(
             weight for weight, score in active_weights
-        )
+        ) or 1.0
 
         final_score = sum(
             weight * score
@@ -395,25 +395,24 @@ def hybrid_search(query):
 # INTERACTIVE SEARCH
 # ==========================================
 
-print("\n" + "=" * 60)
-print("ZERO-TEXT HYBRID SEARCH IS READY!")
-print("=" * 60)
+if __name__ == "__main__":
+    print("\n" + "=" * 60)
+    print("ZERO-TEXT HYBRID SEARCH IS READY!")
+    print("=" * 60)
 
-print("Type 'exit' to close.")
+    print("Type 'exit' to close.")
 
-while True:
+    while True:
+        query = input("\nSearch: ").strip()
 
-    query = input("\nSearch: ").strip()
+        if query.lower() == "exit":
+            print("Closing ZERO-TEXT.")
+            break
 
-    if query.lower() == "exit":
-        print("Closing ZERO-TEXT.")
-        break
+        if not query:
+            continue
 
-    if not query:
-        continue
-
-    try:
-        hybrid_search(query)
-
-    except Exception as error:
-        print("Search error:", error)
+        try:
+            hybrid_search(query)
+        except Exception as error:
+            print("Search error:", error)

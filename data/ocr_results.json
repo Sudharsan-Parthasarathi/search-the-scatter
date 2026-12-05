@@ -1,7 +1,7 @@
 [
     {
         "filename": "aiml.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\aiml.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\aiml.jpg",
         "extracted_text": [
             {
                 "text": "品",
@@ -12,7 +12,7 @@
     },
     {
         "filename": "bio notes.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\bio notes.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\bio notes.jpg",
         "extracted_text": [
             {
                 "text": "Mis",
@@ -491,13 +491,13 @@
     },
     {
         "filename": "blue_ocean.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\blue_ocean.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\blue_ocean.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "cat.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\cat.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\cat.jpg",
         "extracted_text": [
             {
                 "text": "HIGH FIVE!",
@@ -512,7 +512,7 @@
     },
     {
         "filename": "code.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\code.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\code.jpg",
         "extracted_text": [
             {
                 "text": "Welcome",
@@ -787,19 +787,19 @@
     },
     {
         "filename": "coffee.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\coffee.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\coffee.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "emerald_forest.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\emerald_forest.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\emerald_forest.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "football.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\football.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\football.jpg",
         "extracted_text": [
             {
                 "text": "cinch",
@@ -842,19 +842,19 @@
     },
     {
         "filename": "golden_retriever.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_retriever.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\golden_retriever.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "golden_sunflower.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_sunflower.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\golden_sunflower.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "math_notes.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\math_notes.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\math_notes.jpg",
         "extracted_text": [
             {
                 "text": "(一)",
@@ -1549,13 +1549,13 @@
     },
     {
         "filename": "mountain.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\mountain.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\mountain.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "nasa_rocket.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\nasa_rocket.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\nasa_rocket.jpg",
         "extracted_text": [
             {
                 "text": "Te-ivsn",
@@ -1578,7 +1578,7 @@
     },
     {
         "filename": "neon_cyberpunk.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\neon_cyberpunk.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\neon_cyberpunk.jpg",
         "extracted_text": [
             {
                 "text": "電腦都市",
@@ -1653,25 +1653,25 @@
     },
     {
         "filename": "pepperoni_pizza.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\pepperoni_pizza.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\pepperoni_pizza.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "purple_nebula.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\purple_nebula.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\purple_nebula.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "red_supercar.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\red_supercar.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\red_supercar.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
         "extracted_text": [
             {
                 "text": "COLKCO",
@@ -1682,7 +1682,7 @@
     },
     {
         "filename": "vintage_camera.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\vintage_camera.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\vintage_camera.jpg",
         "extracted_text": [
             {
                 "text": "A5A",
@@ -1725,13 +1725,13 @@
     },
     {
         "filename": "WIN_20261016_21_52_16_Pro.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "among-us-vicious-smile-512x512.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\among-us-vicious-smile-512x512.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\among-us-vicious-smile-512x512.png",
         "extracted_text": [
             {
                 "text": "A",
@@ -1742,25 +1742,25 @@
     },
     {
         "filename": "triangle-with-planet_3840x2160_xtrafondos.com.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "Iron-Man-featured-image.avif",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Iron-Man-featured-image.avif",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Iron-Man-featured-image.avif",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "Screenshot 2026-11-20 013944.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
         "extracted_text": [],
         "full_text": ""
     },
     {
         "filename": "Screenshot 2026-11-24 142742.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
         "extracted_text": [],
         "full_text": ""
     },

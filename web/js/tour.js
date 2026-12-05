@@ -32,7 +32,7 @@
       title: 'Welcome to ZeroText',
       tag: 'ARCHITECTURE & OVERVIEW',
       description:
-        'ZeroText is an end-to-end multimodal search & visual discovery engine. It unifies <b>OpenCLIP visual embeddings</b>, <b>EasyOCR in-image text detection</b>, <b>K-Means dominant color extraction</b>, and <b>HDBSCAN / UMAP clustering</b> into a 3D celestial galaxy.',
+        'ZeroText is an end-to-end multimodal search & visual discovery engine. It unifies <b>OpenCLIP visual embeddings</b>, <b>RapidOCR in-image text detection</b>, <b>Median-Cut dominant color extraction</b>, and <b>HDBSCAN / UMAP clustering</b> into a 3D celestial galaxy.',
       target: '.brand',
       placement: 'bottom',
       action: () => {
@@ -106,15 +106,17 @@
       title: 'Multimodal Hybrid Search Hub',
       tag: 'QUERY PROCESSING',
       description:
-        'Search across visual concepts, exact text inside photos, or colors (e.g., <i>"red sports car"</i>, <i>"neural network architecture"</i>, <i>"handwritten receipt"</i>). Press Enter to execute a hybrid search with sub-millisecond FAISS vector retrieval.',
-      target: '.search-box-wrap',
+        'Search across visual concepts, exact text inside photos, or colors (e.g., <i>"red sports car"</i>, <i>"neural network architecture"</i>, <i>"handwritten notes"</i>). Press <b>/</b> or <b>Ctrl+K</b> anytime to focus, and Enter to search.',
+      target: '#search-floating-bar',
       placement: 'bottom',
       action: () => {
         const tab = document.getElementById('tab-galaxy3d');
         if (tab) tab.click();
+        const drawer = document.getElementById('weights-drawer');
+        if (drawer) drawer.classList.remove('open');
         const input = document.getElementById('search-input');
         if (input && !input.value) {
-          input.placeholder = "Try 'purple nebula', 'pizza', 'receipt', 'vintage camera'...";
+          input.placeholder = "Try 'purple nebula', 'pizza', 'notes', 'vintage camera'...";
         }
       }
     },
@@ -123,9 +125,15 @@
       title: 'Dynamic Smart Vocab Chips',
       tag: 'DATASET INSIGHTS',
       description:
-        'Automatically extracted dataset vocabulary tags. Clicking any chip instantly triggers a precision search for concepts known to exist within your indexed images.',
+        'Automatically extracted dataset vocabulary tags inside Search Options. Clicking any chip instantly triggers a precision search for concepts known to exist within your indexed images.',
       target: '#smart-vocab-bar',
-      placement: 'bottom'
+      placement: 'bottom',
+      action: () => {
+        const drawer = document.getElementById('weights-drawer');
+        if (drawer && !drawer.classList.contains('open')) {
+          drawer.classList.add('open');
+        }
+      }
     },
     {
       id: 'ai_decider',
@@ -134,21 +142,26 @@
       description:
         'The intelligent query decider analyzes user search intent in real time. Queries asking for text bias toward OCR; visual descriptions bias toward CLIP; color words boost color harmony.',
       target: '#auto-decider-bar',
-      placement: 'bottom'
+      placement: 'bottom',
+      action: () => {
+        const drawer = document.getElementById('weights-drawer');
+        if (drawer && !drawer.classList.contains('open')) {
+          drawer.classList.add('open');
+        }
+      }
     },
     {
       id: 'weights_drawer',
       title: 'Tri-Modal Weight Sliders',
       tag: 'FINE-GRAINED TUNING',
       description:
-        'Fine-tune the mathematical balance between <b>CLIP semantic similarity</b>, <b>OCR text matching</b>, and <b>Lab-space color distance</b> to tailor results precisely to user needs.',
+        'Fine-tune the mathematical balance between <b>CLIP semantic similarity</b>, <b>OCR text matching</b>, and <b>color distance</b> to tailor results precisely to user needs.',
       target: '#weights-drawer',
       placement: 'bottom',
       action: () => {
         const drawer = document.getElementById('weights-drawer');
         if (drawer && !drawer.classList.contains('open')) {
-          const btn = document.getElementById('weights-toggle-btn');
-          if (btn) btn.click();
+          drawer.classList.add('open');
         }
       }
     },
@@ -161,6 +174,8 @@
       target: '#modal-sketch .modal-card',
       placement: 'overlay-bottom-right',
       action: () => {
+        const drawer = document.getElementById('weights-drawer');
+        if (drawer) drawer.classList.remove('open');
         const modal = document.getElementById('modal-sketch');
         const openBtn = document.getElementById('btn-open-sketch');
         if (modal && !modal.classList.contains('open') && openBtn) {
@@ -173,7 +188,7 @@
       title: 'Drag-and-Drop Image Probe',
       tag: 'MANIFOLD PROJECTION',
       description:
-        'Drag any image directly into the galaxy viewport or click <b>"🛰️ Probe Image"</b>! The live test probe projects the image into 3D space, highlights its nearest semantic neighbors, and outputs live cosine similarity telemetry.',
+        'Drag any image directly into the galaxy viewport or click <b>"Probe"</b> in the top bar! The live test probe projects the image into 3D space, highlights its nearest semantic neighbors, and outputs live cosine similarity telemetry.',
       target: '#btn-probe-trigger',
       placement: 'bottom',
       action: () => {
@@ -439,6 +454,8 @@
       if (modalAdd) modalAdd.classList.remove('open');
       const modalSketch = document.getElementById('modal-sketch');
       if (modalSketch) modalSketch.classList.remove('open');
+      const weightsDrawer = document.getElementById('weights-drawer');
+      if (weightsDrawer) weightsDrawer.classList.remove('open');
 
       // Remove highlight from any active element
       document.querySelectorAll('.tour-highlight-active').forEach((el) => {
@@ -606,7 +623,7 @@
         // Check parent context and elevate
         if (targetEl.closest('.app-header')) {
           document.body.classList.add('tour-active-header');
-        } else if (targetEl.closest('.search-hub')) {
+        } else if (targetEl.closest('.hero-search-hub') || targetEl.closest('.search-hub')) {
           document.body.classList.add('tour-active-search');
         } else if (targetEl.closest('.main-viewport')) {
           document.body.classList.add('tour-active-viewport');

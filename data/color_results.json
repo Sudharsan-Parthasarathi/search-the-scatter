@@ -1,7 +1,7 @@
 [
     {
         "filename": "aiml.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\aiml.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\aiml.jpg",
         "dominant_colours": [
             {
                 "hex": "#0D2C48",
@@ -52,7 +52,7 @@
     },
     {
         "filename": "bio notes.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\bio notes.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\bio notes.jpg",
         "dominant_colours": [
             {
                 "hex": "#D9DDDD",
@@ -103,7 +103,7 @@
     },
     {
         "filename": "blue_ocean.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\blue_ocean.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\blue_ocean.jpg",
         "dominant_colours": [
             {
                 "hex": "#E8E9E6",
@@ -154,7 +154,7 @@
     },
     {
         "filename": "cat.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\cat.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\cat.jpg",
         "dominant_colours": [
             {
                 "hex": "#66687E",
@@ -205,7 +205,7 @@
     },
     {
         "filename": "code.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\code.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\code.jpg",
         "dominant_colours": [
             {
                 "hex": "#1F1F1F",
@@ -256,7 +256,7 @@
     },
     {
         "filename": "coffee.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\coffee.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\coffee.jpg",
         "dominant_colours": [
             {
                 "hex": "#BFA082",
@@ -307,7 +307,7 @@
     },
     {
         "filename": "emerald_forest.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\emerald_forest.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\emerald_forest.jpg",
         "dominant_colours": [
             {
                 "hex": "#3C3B1B",
@@ -358,7 +358,7 @@
     },
     {
         "filename": "football.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\football.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\football.jpg",
         "dominant_colours": [
             {
                 "hex": "#14181D",
@@ -409,7 +409,7 @@
     },
     {
         "filename": "golden_retriever.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_retriever.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\golden_retriever.jpg",
         "dominant_colours": [
             {
                 "hex": "#857F37",
@@ -460,7 +460,7 @@
     },
     {
         "filename": "golden_sunflower.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_sunflower.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\golden_sunflower.jpg",
         "dominant_colours": [
             {
                 "hex": "#ECB002",
@@ -511,7 +511,7 @@
     },
     {
         "filename": "math_notes.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\math_notes.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\math_notes.jpg",
         "dominant_colours": [
             {
                 "hex": "#C4B2A6",
@@ -562,7 +562,7 @@
     },
     {
         "filename": "mountain.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\mountain.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\mountain.jpg",
         "dominant_colours": [
             {
                 "hex": "#8E8B2C",
@@ -613,7 +613,7 @@
     },
     {
         "filename": "nasa_rocket.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\nasa_rocket.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\nasa_rocket.jpg",
         "dominant_colours": [
             {
                 "hex": "#839BAD",
@@ -664,7 +664,7 @@
     },
     {
         "filename": "neon_cyberpunk.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\neon_cyberpunk.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\neon_cyberpunk.jpg",
         "dominant_colours": [
             {
                 "hex": "#0E1728",
@@ -715,7 +715,7 @@
     },
     {
         "filename": "pepperoni_pizza.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\pepperoni_pizza.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\pepperoni_pizza.jpg",
         "dominant_colours": [
             {
                 "hex": "#66351D",
@@ -766,7 +766,7 @@
     },
     {
         "filename": "purple_nebula.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\purple_nebula.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\purple_nebula.jpg",
         "dominant_colours": [
             {
                 "hex": "#231631",
@@ -817,7 +817,7 @@
     },
     {
         "filename": "red_supercar.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\red_supercar.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\red_supercar.jpg",
         "dominant_colours": [
             {
                 "hex": "#ECC9A8",
@@ -868,7 +868,7 @@
     },
     {
         "filename": "spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
         "dominant_colours": [
             {
                 "hex": "#38222D",
@@ -919,7 +919,7 @@
     },
     {
         "filename": "vintage_camera.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\vintage_camera.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\vintage_camera.jpg",
         "dominant_colours": [
             {
                 "hex": "#5B442E",
@@ -970,7 +970,7 @@
     },
     {
         "filename": "WIN_20261016_21_52_16_Pro.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
         "dominant_colours": [
             {
                 "hex": "#DCDACE",
@@ -1021,7 +1021,7 @@
     },
     {
         "filename": "among-us-vicious-smile-512x512.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\among-us-vicious-smile-512x512.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\among-us-vicious-smile-512x512.png",
         "dominant_colours": [
             {
                 "hex": "#EE100F",
@@ -1072,7 +1072,7 @@
     },
     {
         "filename": "triangle-with-planet_3840x2160_xtrafondos.com.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
         "dominant_colours": [
             {
                 "hex": "#000000",
@@ -1123,7 +1123,7 @@
     },
     {
         "filename": "Iron-Man-featured-image.avif",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Iron-Man-featured-image.avif",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Iron-Man-featured-image.avif",
         "dominant_colours": [
             {
                 "hex": "#938883",
@@ -1174,7 +1174,7 @@
     },
     {
         "filename": "Screenshot 2026-11-20 013944.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
         "dominant_colours": [
             {
                 "hex": "#4E6050",
@@ -1225,7 +1225,7 @@
     },
     {
         "filename": "Screenshot 2026-11-24 142742.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
         "dominant_colours": [
             {
                 "hex": "#484023",

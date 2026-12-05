@@ -1,7 +1,7 @@
 @echo off
-title ZERO-ARCADE Live Public Web Publisher
+title ZeroText Live Public Web Publisher
 echo =======================================================
-echo    ZERO-ARCADE - Instant Live Public Website Publisher
+echo    ZeroText - Instant Live Public Website Publisher
 echo =======================================================
 echo.
 
@@ -17,8 +17,8 @@ netstat -ano | findstr :8000 >nul 2>&1
 if %ERRORLEVEL% equ 0 (
     echo [INFO] Backend server already running on port 8000.
 ) else (
-    echo [1/2] Starting ZERO-ARCADE AI Backend...
-    start "ZERO-ARCADE Server" /min .venv\Scripts\python.exe main.py --no-browser
+    echo [1/2] Starting ZeroText AI Backend...
+    start "ZeroText Server" /min .venv\Scripts\python.exe main.py --no-browser
     timeout /t 4 /nobreak >nul
 )
 

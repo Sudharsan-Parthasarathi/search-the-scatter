@@ -1,21 +1,5 @@
 [
     {
-        "id": "fb_fb22a2fe75",
-        "search_type": "sketch",
-        "feedback": "negative",
-        "filename": "bio notes.jpg",
-        "query": "",
-        "query_normalized": "",
-        "sketch_hash": "bb6451307c26bef6",
-        "text_hint": "rejected hint",
-        "score": 0.45,
-        "cluster": -1,
-        "category": "Bio Notes",
-        "timestamp": "2026-11-12T10:17:02Z",
-        "session_id": "",
-        "enriched": false
-    },
-    {
         "id": "fb_cbcad7e97a",
         "search_type": "text",
         "feedback": "positive",
@@ -462,22 +446,6 @@
         "timestamp": "2026-11-13T09:29:42Z",
         "session_id": "",
         "enriched": true
-    },
-    {
-        "id": "fb_cfc6189fe5",
-        "search_type": "sketch",
-        "feedback": "negative",
-        "filename": "bio notes.jpg",
-        "query": "",
-        "query_normalized": "",
-        "sketch_hash": "bb6451307c26bef6",
-        "text_hint": "rejected hint",
-        "score": 0.45,
-        "cluster": -1,
-        "category": "Bio Notes",
-        "timestamp": "2026-11-13T12:05:27Z",
-        "session_id": "",
-        "enriched": false
     },
     {
         "id": "fb_39e24c872c",

@@ -64,10 +64,10 @@ class Galaxy3D {
   }
 
   resize() {
-    this.width = this.container.clientWidth || window.innerWidth;
-    this.height = this.container.clientHeight || window.innerHeight;
-    this.canvas.width = this.width * window.devicePixelRatio;
-    this.canvas.height = this.height * window.devicePixelRatio;
+    this.width = Math.max(1, this.container.clientWidth || window.innerWidth || 1000);
+    this.height = Math.max(1, this.container.clientHeight || window.innerHeight || 700);
+    this.canvas.width = this.width * (window.devicePixelRatio || 1);
+    this.canvas.height = this.height * (window.devicePixelRatio || 1);
     this.canvas.style.width = this.width + 'px';
     this.canvas.style.height = this.height + 'px';
 
@@ -122,23 +122,51 @@ class Galaxy3D {
     });
   }
 
+  disposeGroupResources(group) {
+    if (!group) return;
+    group.traverse(obj => {
+      if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+        obj.geometry.dispose();
+      }
+      const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+      materials.forEach(mat => {
+        if (!mat) return;
+        if (mat.map && mat.map !== this._nebulaTexture && typeof mat.map.dispose === 'function') {
+          mat.map.dispose();
+        }
+        if (typeof mat.dispose === 'function') {
+          mat.dispose();
+        }
+      });
+    });
+  }
+
   // -------------------------------------------------------------
   // THREE.JS IMPLEMENTATION
   // -------------------------------------------------------------
   initThreeJS() {
     const THREE = window.THREE;
+    try {
+      this.threeRenderer = new THREE.WebGLRenderer({
+        canvas: this.canvas,
+        antialias: true,
+        alpha: true,
+      });
+    } catch (webglErr) {
+      console.warn('[ZeroText] WebGL unavailable, falling back to 2D Canvas 3D renderer:', webglErr);
+      this.useThree = false;
+      this.threeRenderer = null;
+      this.initCanvasFallback();
+      return;
+    }
+
     this.threeScene = new THREE.Scene();
     this.threeScene.fog = new THREE.FogExp2(0x060913, 0.0010);
 
     this.threeCamera = new THREE.PerspectiveCamera(45, this.width / this.height, 1, 3500);
     this.threeCamera.position.set(0, 70, 560);
 
-    this.threeRenderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: true,
-      alpha: true,
-    });
-    this.threeRenderer.setPixelRatio(window.devicePixelRatio);
+    this.threeRenderer.setPixelRatio(window.devicePixelRatio || 1);
     this.threeRenderer.setSize(this.width, this.height);
 
     this.raycaster = new THREE.Raycaster();
@@ -179,13 +207,17 @@ class Galaxy3D {
         }
       }
 
-      // Pulse halos of top matches
+      // Pulse halos of top matches & keep visible halos facing camera
       if (this.threeNodes) {
         this.threeNodes.forEach(node => {
           if (node.userData && node.userData.haloMesh) {
-            const isMatch = (node.userData.item.final || 0) > 0.4;
-            const pulse = 1.0 + Math.sin(clock * 3) * (isMatch ? 0.2 : 0.08);
-            node.userData.haloMesh.scale.set(pulse, pulse, 1);
+            const halo = node.userData.haloMesh;
+            if (halo.visible) {
+              const isMatch = (node.userData.item.final || 0) > 0.4;
+              const pulse = 1.0 + Math.sin(clock * 3) * (isMatch ? 0.2 : 0.08);
+              halo.scale.set(pulse, pulse, 1);
+              halo.lookAt(this.threeCamera.position);
+            }
           }
         });
       }
@@ -195,8 +227,9 @@ class Galaxy3D {
         this.nebulaMeshes.forEach((neb, idx) => {
           const breath = 1.0 + Math.sin(clock * 0.9 + idx * 0.8) * 0.08;
           neb.scale.set(neb.userData.baseScale * breath, neb.userData.baseScale * breath, 1);
-          neb.rotation.z += neb.userData.rotSpeed;
+          neb.userData.spinAngle = (neb.userData.spinAngle || 0) + (neb.userData.rotSpeed || 0);
           neb.lookAt(this.threeCamera.position);
+          neb.rotateZ(neb.userData.spinAngle);
         });
       }
 
@@ -276,9 +309,11 @@ class Galaxy3D {
     const THREE = window.THREE;
     if (this.galaxyGroup) {
       this.threeScene.remove(this.galaxyGroup);
+      this.disposeGroupResources(this.galaxyGroup);
     }
     this.galaxyGroup = new THREE.Group();
     this.threeNodes = [];
+    this._hoveredNodeMesh = null;
 
     if (!this.normalizedItems || !this.normalizedItems.length) {
       this.threeScene.add(this.galaxyGroup);
@@ -575,11 +610,17 @@ class Galaxy3D {
 
     if (this.useThree && this.threeCamera) {
       const THREE = window.THREE;
-      // Position camera in front of node
+      let worldPos = new THREE.Vector3(targetItem.nx, targetItem.ny, targetItem.nz);
+      const matchNode = this.threeNodes.find(n => n.userData && n.userData.item && n.userData.item.filename === item.filename);
+      if (matchNode) {
+        if (this.galaxyGroup) this.galaxyGroup.updateMatrixWorld(true);
+        matchNode.getWorldPosition(worldPos);
+      }
+      // Position camera in front of node's current world coordinates
       this.targetCameraPos = new THREE.Vector3(
-        targetItem.nx,
-        targetItem.ny + 30,
-        targetItem.nz + 190
+        worldPos.x,
+        worldPos.y + 30,
+        worldPos.z + 190
       );
       this.autoRotate = false;
     } else {
@@ -829,6 +870,7 @@ class Galaxy3D {
     if (this.options.onHover) {
       this.options.onHover(hitItem, e.clientX, e.clientY);
     }
+    this.canvas.style.cursor = hitItem ? 'pointer' : (this.isDragging ? 'grabbing' : 'grab');
   }
 
   handleClick(e) {
@@ -1017,6 +1059,7 @@ class Galaxy3D {
   clearTestProbe() {
     if (this.testProbeGroup && this.threeScene) {
       this.threeScene.remove(this.testProbeGroup);
+      this.disposeGroupResources(this.testProbeGroup);
       this.testProbeGroup = null;
     }
     this.testProbeRings = null;

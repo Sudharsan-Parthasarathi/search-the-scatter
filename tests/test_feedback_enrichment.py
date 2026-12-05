@@ -229,7 +229,11 @@ def run_tests():
     # Clean up test artifacts from datasets to leave environment clean
     engine.text_search_dataset = [e for e in engine.text_search_dataset if e.get("query") not in (test_query, "api test query")]
     engine.sketch_dataset = [e for e in engine.sketch_dataset if e.get("text_hint") != "dummy square"]
-    engine.feedback_dataset = [e for e in engine.feedback_dataset if e.get("query") not in (test_query, neg_query, "api test query") and e.get("text_hint") != "dummy square"]
+    engine.feedback_dataset = [
+        e for e in engine.feedback_dataset
+        if e.get("query") not in (test_query, neg_query, "api test query")
+        and e.get("text_hint") not in ("dummy square", "rejected hint")
+    ]
     engine._save_text_dataset()
     engine._save_sketch_dataset()
     engine._save_feedback_dataset()

@@ -119,13 +119,17 @@ def ensure_port_available(port: int, host: str = "127.0.0.1") -> int:
 
     print(f"[ZERO-TEXT] Port {port} cannot be bound. Checking for stale processes...")
     try:
+        import re
         out = subprocess.check_output(f'netstat -ano | findstr :{port}', shell=True, text=True)
+        current_pid = str(os.getpid())
         for line in out.strip().splitlines():
-            if "LISTENING" in line:
-                pid = line.strip().split()[-1]
-                if pid and pid != "0":
+            parts = line.split()
+            if len(parts) >= 5 and "LISTENING" in parts:
+                local_addr = parts[1]
+                pid = parts[-1]
+                if re.search(rf":{port}$", local_addr) and pid and pid not in ("0", current_pid):
                     print(f"[ZERO-TEXT] Terminating stale process (PID {pid})...")
-                    subprocess.call(f"taskkill /F /PID {pid}", shell=True)
+                    subprocess.call(["taskkill", "/F", "/PID", pid], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     time.sleep(1.0)
     except Exception as e:
         print(f"[ZERO-TEXT] Port recovery note: {e}")

@@ -200,41 +200,38 @@ def search_images(query, index, metadata, top_k=5):
 # 5. MAIN PROGRAM
 # ==========================================
 
-index, metadata = load_index()
-
-if index is None:
-
-    print("\nNo saved index found.")
-    print("Building a new image index...")
-
-    success = build_index()
-
-    if not success:
-        raise SystemExit
-
+if __name__ == "__main__":
     index, metadata = load_index()
 
-else:
+    if index is None:
+        print("\nNo saved index found.")
+        print("Building a new image index...")
 
-    print("\nExisting FAISS index loaded!")
-    print("Stored images:", index.ntotal)
+        success = build_index()
 
-# ==========================================
-# 6. INTERACTIVE SEARCH LOOP
-# ==========================================
+        if not success:
+            raise SystemExit
 
-print("\nZERO-TEXT SEARCH IS READY!")
-print("Type 'exit' to quit.")
+        index, metadata = load_index()
+    else:
+        print("\nExisting FAISS index loaded!")
+        print("Stored images:", index.ntotal)
 
-while True:
+    # ==========================================
+    # 6. INTERACTIVE SEARCH LOOP
+    # ==========================================
 
-    query = input("\nSearch: ").strip()
+    print("\nZERO-TEXT SEARCH IS READY!")
+    print("Type 'exit' to quit.")
 
-    if query.lower() == "exit":
-        print("Closing ZERO-TEXT.")
-        break
+    while True:
+        query = input("\nSearch: ").strip()
 
-    if not query:
-        continue
+        if query.lower() == "exit":
+            print("Closing ZERO-TEXT.")
+            break
 
-    search_images(query, index, metadata, top_k=5)
+        if not query:
+            continue
+
+        search_images(query, index, metadata, top_k=5)

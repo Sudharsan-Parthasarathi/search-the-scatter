@@ -108,6 +108,7 @@ body.tour-active-header .app-header {
   z-index: 99995 !important;
 }
 
+body.tour-active-search .hero-search-hub,
 body.tour-active-search .search-hub {
   z-index: 99995 !important;
 }

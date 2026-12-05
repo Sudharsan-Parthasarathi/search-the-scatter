@@ -213,15 +213,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const sketchStudio = new SketchStudio('sketch-canvas');
 
   // -------------------------------------------------------------
-  // TOAST NOTIFICATIONS
+  // UTILITIES & TOAST NOTIFICATIONS
   // -------------------------------------------------------------
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let toastTimer = null;
   function showToast(message, duration = 3000) {
     if (!el.toast) return;
     el.toast.textContent = message;
     el.toast.style.display = 'block';
-    setTimeout(() => {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       el.toast.style.display = 'none';
+      toastTimer = null;
     }, duration);
+  }
+
+  async function copyToClipboard(text, successMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text || '');
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text || '';
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(successMsg);
+    } catch (err) {
+      console.warn('Clipboard copy notice:', err);
+      showToast('Unable to copy to clipboard.');
+    }
   }
 
   // -------------------------------------------------------------
@@ -237,7 +271,10 @@ document.addEventListener('DOMContentLoaded', () => {
       hub.style.display = isSearchVisible ? 'flex' : 'none';
     }
     if (el.btnToggleSearchBar) {
-      el.btnToggleSearchBar.innerHTML = isSearchVisible ? '<span>🌌</span> Full Galaxy Mode' : '<span>🔍</span> Show Search Bar';
+      const labelEl = el.btnToggleSearchBar.querySelector('span');
+      if (labelEl) {
+        labelEl.textContent = isSearchVisible ? 'Toggle Full Galaxy Mode' : 'Show Search Bar';
+      }
     }
     if (galaxy3d && typeof galaxy3d.resize === 'function') galaxy3d.resize();
     if (galaxy2d && typeof galaxy2d.resize === 'function') galaxy2d.resize();
@@ -247,6 +284,8 @@ document.addEventListener('DOMContentLoaded', () => {
     el.btnToggleSearchBar.addEventListener('click', () => {
       setFullGalaxyMode(isSearchVisible);
       previousSearchVisibleState = null;
+      const moreMenuPane = document.getElementById('more-menu-pane');
+      if (moreMenuPane) moreMenuPane.classList.remove('open');
     });
   }
 
@@ -259,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!path.startsWith('/')) path = '/' + path;
     return (apiBaseUrl ? apiBaseUrl : '') + path;
   }
+  window.zeroTextApiUrl = apiUrl;
 
   async function resolveWorkingBackend() {
     // Try current origin first (if loaded over HTTP/HTTPS)
@@ -575,16 +615,19 @@ document.addEventListener('DOMContentLoaded', () => {
         paletteHtml += '</div>';
       }
 
+      const safeFilename = escapeHtml(item.filename);
+      const safeOcrPreview = escapeHtml(item.full_text || 'No text detected in image');
+
       card.innerHTML = `
         <div class="card-img-wrap">
-          <img class="card-img" src="${apiUrl('/api/image/')}${encodeURIComponent(item.filename)}" loading="lazy" alt="${item.filename}" />
+          <img class="card-img" src="${apiUrl('/api/image/')}${encodeURIComponent(item.filename)}" loading="lazy" alt="${safeFilename}" />
           <span class="card-cluster-badge" style="background:${clusterColor}">${clusterLabel}</span>
           ${scorePct !== null ? `<span class="card-score-badge">${scorePct}%</span>` : ''}
           ${item.has_text || (item.full_text && item.full_text.trim()) ? '<span class="card-ocr-tag">OCR</span>' : ''}
         </div>
         <div class="card-body">
-          <div class="card-title" title="${item.filename}">${item.filename}</div>
-          <div class="card-ocr-preview">${item.full_text || 'No text detected in image'}</div>
+          <div class="card-title" title="${safeFilename}">${safeFilename}</div>
+          <div class="card-ocr-preview">${safeOcrPreview}</div>
           ${paletteHtml}
         </div>
       `;
@@ -697,7 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Populate Drawer
     el.drawerTitle.textContent = item.filename;
-    el.drawerPreview.src = `/api/image/${encodeURIComponent(item.filename)}`;
+    el.drawerPreview.src = apiUrl(`/api/image/${encodeURIComponent(item.filename)}`);
 
     const finalPct = Math.round((item.final ?? 0) * 100);
     const clipPct = Math.round((item.clip ?? 0) * 100);
@@ -745,18 +788,21 @@ document.addEventListener('DOMContentLoaded', () => {
     el.drawerOcrText.textContent = ocrText || '[No readable text detected in this image]';
 
     el.drawerCopyOcrBtn.onclick = () => {
-      navigator.clipboard.writeText(ocrText);
-      showToast('OCR text copied to clipboard!');
+      copyToClipboard(ocrText, 'OCR text copied to clipboard!');
     };
 
     el.drawerCopyPathBtn.onclick = () => {
-      navigator.clipboard.writeText(item.path);
-      showToast('Image path copied!');
+      copyToClipboard(item.path, 'Image path copied!');
     };
 
     el.drawerSimilarBtn.onclick = () => {
       searchSimilar(item.filename);
     };
+
+    // Sync active highlight in floating results dock
+    document.querySelectorAll('.result-dock-card').forEach(c => {
+      c.classList.toggle('active', c.dataset.filename === item.filename);
+    });
 
     // Update Search Result Feedback Component
     updateFeedbackUI(item);
@@ -785,9 +831,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateFeedbackUI(item) {
     if (!el.feedbackCard) return;
 
-    // Rule 2: Only appear after a search has been successfully performed.
-    // Remain hidden on the initial screen before any search is performed.
-    if (!state.activeSearch || !item) {
+    // Only show feedback enrichment widget for text or sketch searches
+    if (!state.activeSearch || !item || !['text', 'sketch'].includes(state.activeSearch.type)) {
       el.feedbackCard.style.display = 'none';
       return;
     }
@@ -808,7 +853,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const isPos = existing.feedback === 'positive';
         el.feedbackStatus.className = `feedback-status ${existing.already_exists ? 'existing' : isPos ? 'positive' : 'negative'}`;
         const icon = isPos ? '✓' : '✕';
-        el.feedbackStatus.innerHTML = `<span>${icon}</span> <span>${existing.message || (isPos ? 'Feedback recorded — Dataset enriched' : 'Feedback recorded — Marked inaccurate')}</span>`;
+        const safeMsg = escapeHtml(existing.message || (isPos ? 'Feedback recorded — Dataset enriched' : 'Feedback recorded — Marked inaccurate'));
+        el.feedbackStatus.innerHTML = `<span>${icon}</span> <span>${safeMsg}</span>`;
       }
     } else {
       // Show active Yes / No options for this search result
@@ -890,7 +936,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!item) return;
     state.lightboxZoom = 1.0;
     el.lightboxImg.style.transform = 'scale(1)';
-    el.lightboxImg.src = `/api/image/${encodeURIComponent(item.filename)}`;
+    el.lightboxImg.src = apiUrl(`/api/image/${encodeURIComponent(item.filename)}`);
     el.lightboxTitle.textContent = item.filename;
 
     const pct = Math.round((item.final ?? item.clip ?? 0) * 100);
@@ -955,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!item) return;
     state.itemToDelete = item;
     if (el.deleteConfirmThumb) {
-      el.deleteConfirmThumb.src = `/api/image/${encodeURIComponent(item.filename)}`;
+      el.deleteConfirmThumb.src = apiUrl(`/api/image/${encodeURIComponent(item.filename)}`);
     }
     if (el.deleteConfirmFilename) {
       el.deleteConfirmFilename.textContent = item.filename;
@@ -1009,18 +1055,23 @@ document.addEventListener('DOMContentLoaded', () => {
         state.allImages = state.allImages.filter(x => x.filename !== item.filename);
         state.displayedImages = state.displayedImages.filter(x => x.filename !== item.filename);
 
-        // Update stats
+        // Update stats & cluster legend
         if (el.statTotal) el.statTotal.textContent = state.allImages.length;
+        buildClusterPills();
+        if (state.activeSearch) {
+          renderResultsDock(state.displayedImages);
+        }
 
         // Re-render UI immediately
-        renderGrid(state.displayedImages);
-        galaxy2d.setData(state.displayedImages);
-        galaxy3d.setData(state.displayedImages);
-        if (galaxy2d.render) galaxy2d.render();
+        updateAllViews();
+
+        fetch(apiUrl('/api/status')).then(r => r.ok ? r.json() : null).then(s => {
+          if (s) updateStats(s);
+        }).catch(() => {});
 
         showToast(`Image "${item.filename}" permanently deleted.`);
       } catch (err) {
-        alert(`Could not delete image: ${err.message}`);
+        showToast(`Could not delete image: ${err.message}`);
       } finally {
         el.deleteConfirmBtn.disabled = false;
         el.deleteConfirmBtn.textContent = 'Confirm Delete';
@@ -1125,7 +1176,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       const data = await res.json();
-      state.displayedImages = data.results;
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      state.displayedImages = data.results || [];
       state.currentMatchIndex = 0;
       state.activeSearch = {
         type: 'text',
@@ -1291,12 +1345,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Manual Slider Adjustments
-  if (el.weightsToggleBtn) {
-    el.weightsToggleBtn.addEventListener('click', () => {
-      el.weightsDrawer.classList.toggle('open');
-    });
-  }
-
   function onSliderChange() {
     state.autoWeights = false;
     el.presetPills.forEach(p => p.classList.remove('active'));
@@ -1333,20 +1381,24 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ hex: hexCode }),
       });
       const data = await res.json();
-      state.displayedImages = data.results;
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      state.activeSearch = null;
+      state.displayedImages = data.results || [];
       updateAllViews();
-      if (data.results.length > 0) {
-        selectItem(data.results[0]);
-        updateSpotlightHUD(data.results[0], data.results.length);
+      renderResultsDock(state.displayedImages);
+      if (state.displayedImages.length > 0) {
+        selectItem(state.displayedImages[0]);
+        updateSpotlightHUD(state.displayedImages[0], state.displayedImages.length);
         if (state.activeView === 'galaxy3d') {
-          galaxy3d.flyToItem(data.results[0]);
+          galaxy3d.flyToItem(state.displayedImages[0]);
         } else if (state.activeView === 'galaxy2d') {
-          galaxy2d.focusItem(data.results[0]);
+          galaxy2d.focusItem(state.displayedImages[0]);
         }
       }
       showToast(`Showing images matching color ${hexCode}`);
     } catch (err) {
       console.error('Color search failed:', err);
+      showToast(`Color search failed: ${err.message}`);
     }
   }
 
@@ -1358,11 +1410,21 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ filename }),
       });
       const data = await res.json();
-      state.displayedImages = data.results;
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      state.activeSearch = null;
+      state.displayedImages = data.results || [];
       updateAllViews();
+      renderResultsDock(state.displayedImages);
+      if (state.displayedImages.length > 0) {
+        selectItem(state.displayedImages[0]);
+        updateSpotlightHUD(state.displayedImages[0], state.displayedImages.length);
+      } else {
+        hideSpotlightHUD();
+      }
       showToast(`Showing nearest visual neighbors for ${filename}`);
     } catch (err) {
       console.error('Similar search failed:', err);
+      showToast(`Similar search failed: ${err.message}`);
     }
   }
 
@@ -1394,6 +1456,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sketchStudio.loadImageFile(file);
         showToast(`Loaded ${file.name} into sketch canvas`);
       }
+      e.target.value = '';
     });
   }
 
@@ -1484,6 +1547,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
 
       state.activeSearch = {
         type: 'sketch',
@@ -1548,8 +1614,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const btnBrowseProbeFile = document.getElementById('btn-browse-probe-file');
+  if (btnBrowseProbeFile) {
+    btnBrowseProbeFile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const probeInput = document.getElementById('probe-file-input');
+      if (probeInput) probeInput.click();
+    });
+  }
+
   if (dropZone) {
-    dropZone.addEventListener('click', (e) => {
+    dropZone.addEventListener('click', () => {
       const probeInput = document.getElementById('probe-file-input');
       if (probeInput) probeInput.click();
     });
@@ -1711,6 +1786,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   if (el.btnStartTour) {
     el.btnStartTour.addEventListener('click', () => {
+      const morePane = document.getElementById('more-menu-pane');
+      if (morePane) morePane.classList.remove('open');
       if (window.demoTour) {
         window.demoTour.startTour();
       }
@@ -1781,14 +1858,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnTourBenchmark) {
-    btnTourBenchmark.addEventListener('click', openBenchmarkModal);
+    btnTourBenchmark.addEventListener('click', () => {
+      const morePane = document.getElementById('more-menu-pane');
+      if (morePane) morePane.classList.remove('open');
+      openBenchmarkModal();
+    });
   }
   if (closeBenchmarkBtn) {
     closeBenchmarkBtn.addEventListener('click', closeBenchmarkModal);
   }
   if (btnDownloadBenchmarkPdf) {
     btnDownloadBenchmarkPdf.addEventListener('click', () => {
-      window.open('/api/benchmark/pdf', '_blank');
+      window.open(apiUrl('/api/benchmark/pdf'), '_blank');
     });
   }
   if (modalBenchmark) {
@@ -1804,6 +1885,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target.files && e.target.files.length) {
         handleImageFileDrop(e.target.files[0]);
       }
+      e.target.value = '';
     });
   }
 
@@ -1851,7 +1933,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.files.length) {
       uploadFiles(e.target.files);
     }
+    e.target.value = '';
   });
+
+  let activePollTimer = null;
+
+  function stopProgressTracker() {
+    if (activePollTimer) {
+      clearInterval(activePollTimer);
+      activePollTimer = null;
+    }
+  }
 
   async function uploadFiles(files) {
     startProgressTracker();
@@ -1873,10 +1965,15 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ files: fileItems }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
       showToast(data.message);
     } catch (err) {
       console.error('Upload failed:', err);
-      showToast('File upload failed.');
+      stopProgressTracker();
+      if (el.progressContainer) el.progressContainer.style.display = 'none';
+      showToast(`File upload failed: ${err.message}`);
     }
   }
 
@@ -1914,18 +2011,29 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ directory_path: dirPath }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      if (data.images_found === 0) {
+        stopProgressTracker();
+        if (el.progressContainer) el.progressContainer.style.display = 'none';
+      }
       showToast(data.message);
     } catch (err) {
       console.error('Directory index failed:', err);
+      stopProgressTracker();
+      if (el.progressContainer) el.progressContainer.style.display = 'none';
       showToast('Could not index directory: ' + err.message);
     }
   });
 
   function startProgressTracker() {
+    stopProgressTracker();
     el.progressContainer.style.display = 'flex';
-    const pollTimer = setInterval(async () => {
+    activePollTimer = setInterval(async () => {
       try {
         const res = await fetch(apiUrl('/api/index/status'));
+        if (!res.ok) return;
         const s = await res.json();
 
         el.progressFill.style.width = `${s.progress}%`;
@@ -1933,12 +2041,14 @@ document.addEventListener('DOMContentLoaded', () => {
         el.progressStep.textContent = s.message;
 
         if (s.logs && s.logs.length) {
-          el.progressLogs.innerHTML = s.logs.map(l => `<div>[${l.time}] ${l.message}</div>`).join('');
+          el.progressLogs.innerHTML = s.logs
+            .map(l => `<div>[${escapeHtml(l.time)}] ${escapeHtml(l.message)}</div>`)
+            .join('');
           el.progressLogs.scrollTop = el.progressLogs.scrollHeight;
         }
 
         if (s.status === 'idle' && s.progress === 100) {
-          clearInterval(pollTimer);
+          stopProgressTracker();
           showToast('Indexing completed! Reloading galaxy…');
           setTimeout(() => {
             loadInitialData();
@@ -1995,7 +2105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderResultsDock(results) {
     const dock = document.getElementById('results-dock');
     const track = document.getElementById('results-dock-track');
-    const countBadge = document.getElementById('results-dock-count');
+    const countBadge = document.getElementById('results-count-badge');
     if (!dock || !track) return;
 
     if (!results || !results.length) {
@@ -2011,12 +2121,16 @@ document.addEventListener('DOMContentLoaded', () => {
     results.slice(0, 30).forEach(item => {
       const card = document.createElement('div');
       card.className = 'result-dock-card' + (state.selectedItem && state.selectedItem.filename === item.filename ? ' active' : '');
+      card.dataset.filename = item.filename;
       const pct = Math.round((item.final || 0) * 100);
+      const safeName = escapeHtml(item.filename);
+      const cLabel = item.cluster === -1 ? 'Noise' : `C${item.cluster}`;
+      card.title = safeName;
       card.innerHTML = `
-        <img class="result-dock-thumb" src="${apiUrl(`/api/image/${encodeURIComponent(item.filename)}`)}" alt="${item.filename}" loading="lazy">
+        <img class="result-dock-thumb" src="${apiUrl(`/api/image/${encodeURIComponent(item.filename)}`)}" alt="${safeName}" loading="lazy">
         <div class="result-dock-info">
           <span class="result-dock-score">${pct}%</span>
-          <span class="result-dock-cluster" style="font-size:0.65rem;font-weight:600;color:${item.cluster_color || '#70e1d1'}">C${item.cluster}</span>
+          <span class="result-dock-cluster" style="font-size:0.65rem;font-weight:600;color:${item.cluster_color || '#70e1d1'}">${cLabel}</span>
         </div>
       `;
       card.addEventListener('click', () => {
@@ -2060,18 +2174,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (e.key === 'Escape') {
-      closeFullScreen();
-      deselectItem();
-      if (el.modalSketch) el.modalSketch.classList.remove('open');
-      if (el.modalAdd) el.modalAdd.classList.remove('open');
-      const moreMenuPane = document.getElementById('more-menu-pane');
-      if (moreMenuPane) moreMenuPane.classList.remove('open');
-      if (el.weightsDrawer) {
-        el.weightsDrawer.classList.remove('open');
-        if (el.weightsToggleBtn) el.weightsToggleBtn.classList.remove('active');
+      if (el.modalLightbox && el.modalLightbox.classList.contains('open')) {
+        closeFullScreen();
+        return;
       }
-      const dock = document.getElementById('results-dock');
-      if (dock) dock.style.display = 'none';
+      if (el.modalDeleteConfirm && el.modalDeleteConfirm.classList.contains('open')) {
+        closeDeleteModal();
+        return;
+      }
+      if (modalBenchmark && modalBenchmark.style.display === 'flex') {
+        closeBenchmarkModal();
+        return;
+      }
+      if (el.modalSketch && el.modalSketch.classList.contains('open')) {
+        el.modalSketch.classList.remove('open');
+        return;
+      }
+      if (el.modalAdd && el.modalAdd.classList.contains('open')) {
+        el.modalAdd.classList.remove('open');
+        return;
+      }
+      const moreMenuPaneEl = document.getElementById('more-menu-pane');
+      if (moreMenuPaneEl && moreMenuPaneEl.classList.contains('open')) {
+        moreMenuPaneEl.classList.remove('open');
+        return;
+      }
+      if (el.weightsDrawer && el.weightsDrawer.classList.contains('open')) {
+        el.weightsDrawer.classList.remove('open');
+        if (el.weightsToggleBtn) {
+          el.weightsToggleBtn.classList.remove('active');
+          el.weightsToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+        return;
+      }
+      deselectItem();
     }
   });
 
@@ -2081,21 +2217,35 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnMoreMenu && moreMenuPane) {
     btnMoreMenu.addEventListener('click', e => {
       e.stopPropagation();
-      moreMenuPane.classList.toggle('open');
+      const isOpen = moreMenuPane.classList.toggle('open');
+      btnMoreMenu.setAttribute('aria-expanded', String(isOpen));
     });
     document.addEventListener('click', e => {
       if (!moreMenuPane.contains(e.target) && e.target !== btnMoreMenu) {
         moreMenuPane.classList.remove('open');
+        btnMoreMenu.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
-  // Weights & Decider Drawer Toggle
+  // Weights & Decider Drawer Toggle (single unified handler + outside-click close)
   if (el.weightsToggleBtn && el.weightsDrawer) {
     el.weightsToggleBtn.addEventListener('click', e => {
       e.stopPropagation();
       const isOpen = el.weightsDrawer.classList.toggle('open');
       el.weightsToggleBtn.classList.toggle('active', isOpen);
+      el.weightsToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+    document.addEventListener('click', e => {
+      if (
+        el.weightsDrawer.classList.contains('open') &&
+        !el.weightsDrawer.contains(e.target) &&
+        !el.weightsToggleBtn.contains(e.target)
+      ) {
+        el.weightsDrawer.classList.remove('open');
+        el.weightsToggleBtn.classList.remove('active');
+        el.weightsToggleBtn.setAttribute('aria-expanded', 'false');
+      }
     });
   }
 

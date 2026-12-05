@@ -238,8 +238,10 @@ class SketchStudio {
   bindEvents() {
     const getPos = e => {
       const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.canvas.width / rect.width;
-      const scaleY = this.canvas.height / rect.height;
+      const rw = rect.width || this.canvas.width || 1;
+      const rh = rect.height || this.canvas.height || 1;
+      const scaleX = this.canvas.width / rw;
+      const scaleY = this.canvas.height / rh;
       return {
         x: (e.clientX - rect.left) * scaleX,
         y: (e.clientY - rect.top) * scaleY,
@@ -414,7 +416,10 @@ class SketchStudio {
   }
 
   loadSampleSketches() {
-    fetch('/api/sketches')
+    const sketchesUrl = typeof window.zeroTextApiUrl === 'function'
+      ? window.zeroTextApiUrl('/api/sketches')
+      : '/api/sketches';
+    fetch(sketchesUrl)
       .then(r => r.json())
       .then(sketches => {
         const row = document.getElementById('sample-sketches-row');
@@ -424,8 +429,9 @@ class SketchStudio {
           const chip = document.createElement('span');
           chip.className = 'sample-sketch-chip';
           chip.textContent = s.filename.split('.')[0];
+          const url = typeof window.zeroTextApiUrl === 'function' ? window.zeroTextApiUrl(s.url) : s.url;
           chip.addEventListener('click', () => {
-            this.loadSample(s.url);
+            this.loadSample(url);
           });
           row.appendChild(chip);
         });

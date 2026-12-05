@@ -1,7 +1,7 @@
 [
     {
         "filename": "aiml.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\aiml.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\aiml.jpg",
         "cluster": 0,
         "x": 3.586965799331665,
         "y": 9.876448631286621,
@@ -13,7 +13,7 @@
     },
     {
         "filename": "bio notes.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\bio notes.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\bio notes.jpg",
         "cluster": 0,
         "x": 4.05911111831665,
         "y": 10.184076309204102,
@@ -25,7 +25,7 @@
     },
     {
         "filename": "cat.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\cat.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\cat.jpg",
         "cluster": 1,
         "x": 2.818305253982544,
         "y": 12.68051815032959,
@@ -37,7 +37,7 @@
     },
     {
         "filename": "code.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\code.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\code.jpg",
         "cluster": 0,
         "x": 3.0880322456359863,
         "y": 9.753089904785156,
@@ -49,7 +49,7 @@
     },
     {
         "filename": "coffee.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\coffee.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\coffee.jpg",
         "cluster": 2,
         "x": 4.5291266441345215,
         "y": 10.6300048828125,
@@ -61,7 +61,7 @@
     },
     {
         "filename": "football.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\football.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\football.jpg",
         "cluster": -1,
         "x": 5.055909156799316,
         "y": 11.824257850646973,
@@ -73,7 +73,7 @@
     },
     {
         "filename": "math_notes.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\math_notes.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\math_notes.jpg",
         "cluster": 0,
         "x": 4.105508327484131,
         "y": 9.652774810791016,
@@ -85,7 +85,7 @@
     },
     {
         "filename": "mountain.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\mountain.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\mountain.jpg",
         "cluster": -1,
         "x": 3.3836305141448975,
         "y": 11.0191650390625,
@@ -97,7 +97,7 @@
     },
     {
         "filename": "nasa_rocket.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\nasa_rocket.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\nasa_rocket.jpg",
         "cluster": -1,
         "x": 4.332771301269531,
         "y": 11.795000076293945,
@@ -109,7 +109,7 @@
     },
     {
         "filename": "WIN_20261016_21_52_16_Pro.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\WIN_20261016_21_52_16_Pro.jpg",
         "cluster": -1,
         "x": 2.4071803092956543,
         "y": 12.189549446105957,
@@ -121,7 +121,7 @@
     },
     {
         "filename": "blue_ocean.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\blue_ocean.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\blue_ocean.jpg",
         "cluster": -1,
         "x": 4.840436935424805,
         "y": 11.385605812072754,
@@ -133,7 +133,7 @@
     },
     {
         "filename": "emerald_forest.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\emerald_forest.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\emerald_forest.jpg",
         "cluster": -1,
         "x": 3.7428295612335205,
         "y": 11.177190780639648,
@@ -145,7 +145,7 @@
     },
     {
         "filename": "golden_retriever.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_retriever.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\golden_retriever.jpg",
         "cluster": 3,
         "x": 3.903381109237671,
         "y": 12.902647972106934,
@@ -157,7 +157,7 @@
     },
     {
         "filename": "golden_sunflower.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\golden_sunflower.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\golden_sunflower.jpg",
         "cluster": 3,
         "x": 4.613081455230713,
         "y": 12.27026081085205,
@@ -169,7 +169,7 @@
     },
     {
         "filename": "neon_cyberpunk.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\neon_cyberpunk.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\neon_cyberpunk.jpg",
         "cluster": 4,
         "x": 3.03914213180542,
         "y": 10.613680839538574,
@@ -181,7 +181,7 @@
     },
     {
         "filename": "pepperoni_pizza.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\pepperoni_pizza.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\pepperoni_pizza.jpg",
         "cluster": -1,
         "x": 3.5999557971954346,
         "y": 12.277200698852539,
@@ -193,7 +193,7 @@
     },
     {
         "filename": "purple_nebula.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\purple_nebula.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\purple_nebula.jpg",
         "cluster": 4,
         "x": 4.10377311706543,
         "y": 11.340123176574707,
@@ -205,7 +205,7 @@
     },
     {
         "filename": "red_supercar.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\red_supercar.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\red_supercar.jpg",
         "cluster": -1,
         "x": 3.6606547832489014,
         "y": 11.8895845413208,
@@ -217,7 +217,7 @@
     },
     {
         "filename": "vintage_camera.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\vintage_camera.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\vintage_camera.jpg",
         "cluster": 2,
         "x": 4.028399467468262,
         "y": 12.437422752380371,
@@ -229,7 +229,7 @@
     },
     {
         "filename": "spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\spiderman-upside-down_3840x2160_xtrafondos.com (2).jpg",
         "cluster": 4,
         "x": 2.297893524169922,
         "y": 11.337017059326172,
@@ -241,7 +241,7 @@
     },
     {
         "filename": "among-us-vicious-smile-512x512.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\among-us-vicious-smile-512x512.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\among-us-vicious-smile-512x512.png",
         "cluster": -1,
         "x": 2.072831392288208,
         "y": 10.719623565673828,
@@ -253,7 +253,7 @@
     },
     {
         "filename": "triangle-with-planet_3840x2160_xtrafondos.com.jpg",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\triangle-with-planet_3840x2160_xtrafondos.com.jpg",
         "cluster": 4,
         "x": 2.452976942062378,
         "y": 10.210447311401367,
@@ -265,7 +265,7 @@
     },
     {
         "filename": "Iron-Man-featured-image.avif",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Iron-Man-featured-image.avif",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Iron-Man-featured-image.avif",
         "cluster": -1,
         "x": 2.6741743087768555,
         "y": 11.804048538208008,
@@ -277,7 +277,7 @@
     },
     {
         "filename": "Screenshot 2026-11-20 013944.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Screenshot 2026-11-20 013944.png",
         "cluster": -1,
         "x": 1.7202343940734863,
         "y": 11.120723724365234,
@@ -289,7 +289,7 @@
     },
     {
         "filename": "Screenshot 2026-11-24 142742.png",
-        "path": "E:\\Zero text AIML\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
+        "path": "E:\\zero-text-app\\data\\sample_images\\Screenshot 2026-11-24 142742.png",
         "cluster": 1,
         "x": 3.143399477005005,
         "y": 13.04676628112793,

@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/styles.css?v=3.4">
-  <link rel="stylesheet" href="/static/css/tour.css?v=3.4">
+  <link rel="stylesheet" href="/static/css/styles.css?v=3.5">
+  <link rel="stylesheet" href="/static/css/tour.css?v=3.5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300f5d4'/></svg>">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -91,7 +91,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 2 4 4-14 14H4v-4L18 2z"/></svg>
           <span>Sketch</span>
         </button>
-        <button class="btn btn-tool" id="btn-probe-trigger" title="Drop or choose an image to probe manifold coordinates" onclick="document.getElementById('probe-file-input').click()">
+        <button class="btn btn-tool" id="btn-probe-trigger" title="Drop or choose an image to probe manifold coordinates">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
           <span>Probe</span>
         </button>
@@ -248,7 +248,7 @@
         </div>
         <h2 class="drop-title">Drop Image to Probe Galaxy</h2>
         <p class="drop-desc">Project visual embeddings into high-dimensional space to reveal nearest cluster neighbors and cosine similarity</p>
-        <button class="btn btn-primary" id="btn-browse-probe-file" onclick="document.getElementById('probe-file-input').click()">
+        <button class="btn btn-primary" id="btn-browse-probe-file">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
           <span>Browse Image File</span>
         </button>
@@ -332,13 +332,6 @@
         <button class="hud-btn active" id="hud-lines" title="Toggle Cluster Constellation Lines">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><line x1="8.5" y1="7.5" x2="15.5" y2="16.5"/><line x1="18" y1="9" x2="18" y2="15"/></svg>
           <span>Constellations</span>
-        </button>
-      </div>
-        <button class="hud-btn active" id="hud-spin" title="Toggle Celestial Spin">
-          <span>💫</span> Orbit Spin
-        </button>
-        <button class="hud-btn active" id="hud-lines" title="Toggle Cluster Constellations">
-          <span>🕸️</span> Constellations
         </button>
       </div>
     </div>
@@ -657,8 +650,8 @@
               id="dir-input"
               class="dir-input"
               style="flex:1;"
-              placeholder="e.g. E:\zero-text-app\data\sample_images or C:\Users\Username\Pictures"
-              value="E:\zero-text-app\data\sample_images"
+              placeholder="e.g. C:\Users\Username\Pictures or /data/sample_images"
+              value=""
             />
             <button class="btn btn-secondary" id="btn-browse-dir" style="padding:10px 14px;white-space:nowrap;" title="Open native folder picker">
               📁 Browse...
@@ -890,10 +883,10 @@
   <div class="toast" id="toast"></div>
 
   <!-- Scripts -->
-  <script src="/static/js/galaxy3d.js?v=3.4"></script>
-  <script src="/static/js/galaxy2d.js?v=3.4"></script>
-  <script src="/static/js/sketch.js?v=3.4"></script>
-  <script src="/static/js/tour.js?v=3.4"></script>
-  <script src="/static/js/app.js?v=3.4"></script>
+  <script src="/static/js/galaxy3d.js?v=3.5"></script>
+  <script src="/static/js/galaxy2d.js?v=3.5"></script>
+  <script src="/static/js/sketch.js?v=3.5"></script>
+  <script src="/static/js/tour.js?v=3.5"></script>
+  <script src="/static/js/app.js?v=3.5"></script>
 </body>
 </html>

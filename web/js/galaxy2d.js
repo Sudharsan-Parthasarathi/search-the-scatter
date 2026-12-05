@@ -39,13 +39,14 @@ class Galaxy2D {
   }
 
   resize() {
-    this.width = this.container.clientWidth || window.innerWidth;
-    this.height = this.container.clientHeight || window.innerHeight;
-    this.canvas.width = this.width * window.devicePixelRatio;
-    this.canvas.height = this.height * window.devicePixelRatio;
+    this.width = Math.max(1, this.container.clientWidth || window.innerWidth || 1000);
+    this.height = Math.max(1, this.container.clientHeight || window.innerHeight || 700);
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = this.width * dpr;
+    this.canvas.height = this.height * dpr;
     this.canvas.style.width = this.width + 'px';
     this.canvas.style.height = this.height + 'px';
-    this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.render();
   }
 
@@ -383,6 +384,7 @@ class Galaxy2D {
     if (this.options.onHover) {
       this.options.onHover(hit, e.clientX, e.clientY);
     }
+    this.canvas.style.cursor = hit ? 'pointer' : (this.isDragging ? 'grabbing' : 'grab');
   }
 
   selectItem(item) {

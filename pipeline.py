@@ -83,6 +83,7 @@ PRETRAINED = "laion2b_s34b_b79k"
 DEVICE = "cpu"
 DIMENSIONS = 512
 COLOUR_COUNT = 5
+SUPPORTED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".avif"}
 
 OCR_CONFIDENCE_THRESHOLD = 0.50
 
@@ -154,10 +155,14 @@ CLUSTER_PALETTE = [
 
 
 def hex_to_rgb(hex_str: str) -> Tuple[int, int, int]:
-    hex_str = hex_str.lstrip("#")
-    if len(hex_str) == 3:
-        hex_str = "".join([c * 2 for c in hex_str])
-    return (int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
+    if not isinstance(hex_str, str):
+        raise ValueError("Hex colour must be a string")
+    cleaned = hex_str.strip().lstrip("#")
+    if len(cleaned) == 3:
+        cleaned = "".join([c * 2 for c in cleaned])
+    if len(cleaned) != 6 or not re.fullmatch(r"[0-9a-fA-F]{6}", cleaned):
+        raise ValueError(f"Invalid hex colour string: '{hex_str}'")
+    return (int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16))
 
 
 def rgb_to_hex(r: int, g: int, b: int) -> str:
@@ -343,6 +348,15 @@ class ZeroTextEngine:
             except Exception as ex:
                 self._log(f"Projection init notice: {ex}")
 
+    def _safe_load_state_dict(self, ckpt_path: Path):
+        try:
+            return torch.load(ckpt_path, map_location=DEVICE, weights_only=True)
+        except TypeError:
+            return torch.load(ckpt_path, map_location=DEVICE)
+
+    def _get_active_model(self):
+        return self.model_quantized if (self.turbo_mode and self.model_quantized is not None) else self.model
+
     def load_sketch_projection(self):
         """
         Loads the frozen pretrained SketchProjection weights directly.
@@ -354,7 +368,7 @@ class ZeroTextEngine:
         if ckpt_path.exists():
             try:
                 proj = SketchProjection(DIMENSIONS)
-                state_dict = torch.load(ckpt_path, map_location=DEVICE)
+                state_dict = self._safe_load_state_dict(ckpt_path)
                 proj.load_state_dict(state_dict)
                 proj.eval()
                 self.sketch_projection = proj
@@ -374,7 +388,7 @@ class ZeroTextEngine:
         if VISUAL_PROBE_PROJECTION_PATH.exists():
             try:
                 proj = VisualProbeProjection(DIMENSIONS)
-                state_dict = torch.load(VISUAL_PROBE_PROJECTION_PATH, map_location=DEVICE)
+                state_dict = self._safe_load_state_dict(VISUAL_PROBE_PROJECTION_PATH)
                 proj.load_state_dict(state_dict)
                 proj.eval()
                 self.visual_probe_projection = proj
@@ -451,21 +465,28 @@ class ZeroTextEngine:
 
     def _load_data(self):
         with self._lock:
+            kept_indices: List[int] = []
             if METADATA_PATH.exists():
                 try:
                     with open(METADATA_PATH, "r", encoding="utf-8") as f:
                         raw_metadata = json.load(f)
                     # Strictly filter out any files that do not exist physically on disk
+                    # and migrate stale sample_images paths to active SAMPLE_DIR
                     valid_metadata = []
-                    for item in raw_metadata:
-                        p = Path(item["path"])
-                        if p.is_file():
+                    for i, item in enumerate(raw_metadata):
+                        fn = Path(item.get("filename", "")).name
+                        if not fn:
+                            continue
+                        item["filename"] = fn
+                        p = Path(item.get("path", ""))
+                        local_sample = SAMPLE_DIR / fn
+                        if local_sample.is_file() and (not p.is_file() or "sample_images" in str(p)):
+                            item["path"] = str(local_sample.resolve())
                             valid_metadata.append(item)
-                        else:
-                            alt = SAMPLE_DIR / item["filename"]
-                            if alt.is_file():
-                                item["path"] = str(alt.resolve())
-                                valid_metadata.append(item)
+                            kept_indices.append(i)
+                        elif p.is_file():
+                            valid_metadata.append(item)
+                            kept_indices.append(i)
                     self.metadata = valid_metadata
                 except Exception as e:
                     self._log(f"Failed to load metadata: {e}")
@@ -474,24 +495,53 @@ class ZeroTextEngine:
                 self.metadata = []
 
             valid_filenames = {item["filename"] for item in self.metadata}
+            canonical_paths = {item["filename"]: item["path"] for item in self.metadata}
 
             if INDEX_PATH.exists():
                 try:
-                    self.index = faiss.read_index(str(INDEX_PATH))
+                    loaded_index = faiss.read_index(str(INDEX_PATH))
+                    if loaded_index.ntotal > 0 and len(kept_indices) < loaded_index.ntotal:
+                        valid_idx_list = [idx for idx in kept_indices if idx < loaded_index.ntotal]
+                        if valid_idx_list:
+                            all_vecs = np.asarray(loaded_index.reconstruct_n(0, loaded_index.ntotal), dtype="float32")
+                            kept_vecs = all_vecs[valid_idx_list]
+                            new_index = faiss.IndexFlatIP(DIMENSIONS)
+                            new_index.add(kept_vecs)
+                            self.index = new_index
+                            self._log(
+                                f"Re-synchronized FAISS index after filtering missing files "
+                                f"({len(valid_idx_list)}/{loaded_index.ntotal} vectors kept)."
+                            )
+                        else:
+                            self.index = faiss.IndexFlatIP(DIMENSIONS)
+                    else:
+                        self.index = loaded_index
                 except Exception as e:
                     self._log(f"Failed to load FAISS index: {e}")
                     self.index = faiss.IndexFlatIP(DIMENSIONS)
             else:
                 self.index = faiss.IndexFlatIP(DIMENSIONS)
 
+            if self.index.ntotal != len(self.metadata):
+                self._log(
+                    f"Index/metadata count mismatch (index={self.index.ntotal}, metadata={len(self.metadata)}). "
+                    f"Clamping metadata to match."
+                )
+                min_len = min(self.index.ntotal, len(self.metadata))
+                self.metadata = self.metadata[:min_len]
+                valid_filenames = {item["filename"] for item in self.metadata}
+                canonical_paths = {item["filename"]: item["path"] for item in self.metadata}
+
             if OCR_PATH.exists():
                 try:
                     with open(OCR_PATH, "r", encoding="utf-8") as f:
                         ocr_data = json.load(f)
-                        self.ocr_lookup = {
-                            item["filename"]: item for item in ocr_data
-                            if item.get("filename") in valid_filenames
-                        }
+                        self.ocr_lookup = {}
+                        for item in ocr_data:
+                            fn = item.get("filename")
+                            if fn in valid_filenames:
+                                item["path"] = canonical_paths.get(fn, item.get("path", ""))
+                                self.ocr_lookup[fn] = item
                 except Exception as e:
                     self._log(f"Failed to load OCR data: {e}")
                     self.ocr_lookup = {}
@@ -517,10 +567,12 @@ class ZeroTextEngine:
                 try:
                     with open(CLUSTER_PATH, "r", encoding="utf-8") as f:
                         cluster_data = json.load(f)
-                        self.cluster_lookup = {
-                            item["filename"]: item for item in cluster_data
-                            if item.get("filename") in valid_filenames
-                        }
+                        self.cluster_lookup = {}
+                        for item in cluster_data:
+                            fn = item.get("filename")
+                            if fn in valid_filenames:
+                                item["path"] = canonical_paths.get(fn, item.get("path", ""))
+                                self.cluster_lookup[fn] = item
                 except Exception as e:
                     self._log(f"Failed to load cluster data: {e}")
                     self.cluster_lookup = {}
@@ -542,6 +594,12 @@ class ZeroTextEngine:
                 try:
                     with open(TEXT_DATASET_PATH, "r", encoding="utf-8") as f:
                         self.text_search_dataset = json.load(f)
+                        for item in self.text_search_dataset:
+                            fn = item.get("filename")
+                            if fn and fn in canonical_paths:
+                                item["path"] = canonical_paths[fn]
+                            elif fn and "sample_images" in str(item.get("path", "")):
+                                item["path"] = str(SAMPLE_DIR / Path(fn).name)
                 except Exception as e:
                     self._log(f"Failed to load text search dataset: {e}")
                     self.text_search_dataset = []
@@ -552,6 +610,12 @@ class ZeroTextEngine:
                 try:
                     with open(SKETCH_DATASET_PATH, "r", encoding="utf-8") as f:
                         self.sketch_dataset = json.load(f)
+                        for item in self.sketch_dataset:
+                            fn = item.get("filename")
+                            if fn and fn in canonical_paths:
+                                item["path"] = canonical_paths[fn]
+                            elif fn and "sample_images" in str(item.get("path", "")):
+                                item["path"] = str(SAMPLE_DIR / Path(fn).name)
                 except Exception as e:
                     self._log(f"Failed to load sketch dataset: {e}")
                     self.sketch_dataset = []
@@ -862,15 +926,21 @@ class ZeroTextEngine:
             }
 
     def get_image_path(self, filename: str) -> str:
+        safe_name = Path(filename).name
+        if not safe_name or safe_name in (".", ".."):
+            return ""
         for item in self.metadata:
-            if item["filename"] == filename:
+            if item["filename"] == safe_name:
                 p = Path(item["path"])
-                if p.exists():
+                if p.is_file():
                     return str(p)
-        sample = SAMPLE_DIR / filename
-        if sample.exists():
-            return str(sample)
-        return str(SAMPLE_DIR / filename)
+        sample = (SAMPLE_DIR / safe_name).resolve()
+        try:
+            if sample.is_relative_to(SAMPLE_DIR.resolve()) and sample.is_file():
+                return str(sample)
+        except Exception:
+            pass
+        return ""
 
     def delete_image(self, filename: str) -> bool:
         """
@@ -878,20 +948,24 @@ class ZeroTextEngine:
         removes it from metadata, OCR, color, and cluster lookups,
         rebuilds the FAISS index from remaining embeddings, and persists changes.
         """
+        safe_name = Path(filename).name
+        if not safe_name or safe_name in (".", ".."):
+            return False
+
         with self._lock:
             # Find the image in metadata
             idx = -1
             item_to_remove = None
             for i, item in enumerate(self.metadata):
-                if item["filename"] == filename:
+                if item["filename"] == safe_name:
                     idx = i
                     item_to_remove = item
                     break
 
+            sample_root = SAMPLE_DIR.resolve()
             if idx == -1:
-                # Also check if it exists in SAMPLE_DIR even if missing in metadata
-                target_file = SAMPLE_DIR / filename
-                if target_file.is_file():
+                target_file = (SAMPLE_DIR / safe_name).resolve()
+                if target_file.is_relative_to(sample_root) and target_file.is_file():
                     try:
                         target_file.unlink()
                         return True
@@ -907,8 +981,8 @@ class ZeroTextEngine:
             except Exception as e:
                 self._log(f"Notice deleting file from disk: {e}")
 
-            target_alt = SAMPLE_DIR / filename
-            if target_alt.is_file():
+            target_alt = (SAMPLE_DIR / safe_name).resolve()
+            if target_alt.is_relative_to(sample_root) and target_alt.is_file():
                 try:
                     target_alt.unlink()
                 except Exception:
@@ -933,15 +1007,19 @@ class ZeroTextEngine:
                 except Exception as e:
                     self._log(f"Error rebuilding index on delete: {e}")
 
-            # 3. Remove from metadata and lookups
+            # 3. Remove from metadata, lookups, and invalidate caches
             self.metadata.pop(idx)
-            self.ocr_lookup.pop(filename, None)
-            self.colour_lookup.pop(filename, None)
-            self.cluster_lookup.pop(filename, None)
+            self.ocr_lookup.pop(safe_name, None)
+            self.colour_lookup.pop(safe_name, None)
+            self.cluster_lookup.pop(safe_name, None)
+            self.concept_anchors.pop(safe_name, None)
+            self._smart_vocab_cache = None
+            self.reducer_2d = None
+            self.reducer_3d = None
 
             # 4. Save updated data
             self._save_data()
-            self._log(f"Successfully deleted {filename}. Remaining images: {len(self.metadata)}")
+            self._log(f"Successfully deleted {safe_name}. Remaining images: {len(self.metadata)}")
             return True
 
     # -------------------------------------------------------------
@@ -1143,8 +1221,9 @@ class ZeroTextEngine:
         weights = [1.3, 1.0, 0.9, 0.7]
 
         tensors = torch.stack([self.preprocess(v) for v in views]).to(DEVICE)
+        active_model = self._get_active_model()
         with torch.inference_mode():
-            batch_emb = self.model.encode_image(tensors)
+            batch_emb = active_model.encode_image(tensors)
             batch_emb = batch_emb / batch_emb.norm(dim=-1, keepdim=True)
 
         weights_t = torch.tensor(weights, dtype=torch.float32, device=DEVICE).unsqueeze(1)
@@ -1162,7 +1241,7 @@ class ZeroTextEngine:
                 try:
                     tokens = self.tokenizer([hint_str, f"a photo of {hint_str}"]).to(DEVICE)
                     with torch.inference_mode():
-                        t_emb = self.model.encode_text(tokens)
+                        t_emb = active_model.encode_text(tokens)
                         t_emb = t_emb / t_emb.norm(dim=-1, keepdim=True)
                         t_vec = t_emb.mean(dim=0, keepdim=True)
                         t_vec = t_vec / t_vec.norm(dim=-1, keepdim=True)
@@ -1293,8 +1372,9 @@ class ZeroTextEngine:
         views, weights = self._preprocess_sketch_views(sketch_img)
 
         tensors = torch.stack([self.preprocess(view) for view in views]).to(DEVICE)
+        active_model = self._get_active_model()
         with torch.inference_mode():
-            batch_emb = self.model.encode_image(tensors)
+            batch_emb = active_model.encode_image(tensors)
             batch_emb = batch_emb / batch_emb.norm(dim=-1, keepdim=True)
 
         embeddings: List[torch.Tensor] = [batch_emb]
@@ -1308,7 +1388,7 @@ class ZeroTextEngine:
             ]
             tokens = self.tokenizer(prompts).to(DEVICE)
             with torch.inference_mode():
-                t_emb = self.model.encode_text(tokens)
+                t_emb = active_model.encode_text(tokens)
                 t_emb = t_emb / t_emb.norm(dim=-1, keepdim=True)
             embeddings.append(t_emb)
             weights.extend([1.5] * len(prompts))
@@ -1443,6 +1523,9 @@ class ZeroTextEngine:
     def run_clustering(self) -> List[Dict]:
         with self._lock:
             n_items = len(self.metadata)
+            self.cluster_lookup.clear()
+            self._smart_vocab_cache = None
+
             if n_items < 2:
                 self._log("Not enough images to cluster (minimum 2 needed).")
                 clusters = []
@@ -1461,6 +1544,8 @@ class ZeroTextEngine:
                     }
                     clusters.append(record)
                     self.cluster_lookup[item["filename"]] = record
+                self.reducer_2d = None
+                self.reducer_3d = None
                 return clusters
 
             self._log(f"Re-clustering {n_items} images with HDBSCAN and UMAP (2D/3D)...")
@@ -1487,23 +1572,22 @@ class ZeroTextEngine:
             )
             cluster_labels = clusterer.fit_predict(embeddings)
 
-            # UMAP 2D - parameters tuned to preserve fine-grained sketch & contour manifold details
-            n_neighbors = min(15, max(2, min(n_items - 1, 15)))
-            reducer_2d = umap.UMAP(
-                n_components=2,
-                n_neighbors=n_neighbors,
-                min_dist=0.08,
-                metric="cosine",
-                random_state=42,
-            )
-            if sample_indices is not None:
-                reducer_2d.fit(sample_emb)
-                coords_2d = reducer_2d.transform(embeddings)
-            else:
-                coords_2d = reducer_2d.fit_transform(embeddings)
-
-            # UMAP 3D - parameters tuned to preserve fine-grained sketch & contour manifold details
+            # UMAP 2D & 3D (requires n_items >= 4 for spectral graph embedding)
             if n_items >= 4:
+                n_neighbors = min(15, max(2, n_items - 1))
+                reducer_2d = umap.UMAP(
+                    n_components=2,
+                    n_neighbors=n_neighbors,
+                    min_dist=0.08,
+                    metric="cosine",
+                    random_state=42,
+                )
+                if sample_indices is not None:
+                    reducer_2d.fit(sample_emb)
+                    coords_2d = reducer_2d.transform(embeddings)
+                else:
+                    coords_2d = reducer_2d.fit_transform(embeddings)
+
                 reducer_3d = umap.UMAP(
                     n_components=3,
                     n_neighbors=n_neighbors,
@@ -1517,11 +1601,15 @@ class ZeroTextEngine:
                 else:
                     coords_3d = reducer_3d.fit_transform(embeddings)
             else:
+                reducer_2d = None
                 reducer_3d = None
-                coords_3d = np.zeros((n_items, 3), dtype=np.float32)
-                coords_3d[:, 0] = coords_2d[:, 0]
-                coords_3d[:, 1] = coords_2d[:, 1]
-                coords_3d[:, 2] = np.random.RandomState(42).uniform(-2.0, 2.0, size=n_items)
+                angles = np.linspace(0, 2 * np.pi, n_items, endpoint=False)
+                coords_2d = np.column_stack([np.cos(angles) * 3.0, np.sin(angles) * 3.0]).astype(np.float32)
+                coords_3d = np.column_stack([
+                    coords_2d[:, 0],
+                    coords_2d[:, 1],
+                    np.random.RandomState(42).uniform(-2.0, 2.0, size=n_items),
+                ]).astype(np.float32)
 
             self.reducer_2d = reducer_2d
             self.reducer_3d = reducer_3d
@@ -1551,21 +1639,22 @@ class ZeroTextEngine:
     def _ensure_reducers(self):
         if self.reducer_2d is not None and self.reducer_3d is not None:
             return
-        if not self.index or self.index.ntotal < 2:
+        if not self.index or self.index.ntotal < 4:
             return
         try:
             n_items = self.index.ntotal
             embeddings = np.asarray(self.index.reconstruct_n(0, n_items), dtype=np.float32)
             n_neighbors = min(6, max(2, n_items - 1))
-            self.reducer_2d = umap.UMAP(
-                n_components=2,
-                n_neighbors=n_neighbors,
-                min_dist=0.08,
-                metric="cosine",
-                random_state=42,
-            )
-            self.reducer_2d.fit(embeddings)
-            if n_items >= 4:
+            if self.reducer_2d is None:
+                self.reducer_2d = umap.UMAP(
+                    n_components=2,
+                    n_neighbors=n_neighbors,
+                    min_dist=0.08,
+                    metric="cosine",
+                    random_state=42,
+                )
+                self.reducer_2d.fit(embeddings)
+            if self.reducer_3d is None:
                 self.reducer_3d = umap.UMAP(
                     n_components=3,
                     n_neighbors=n_neighbors,
@@ -1726,9 +1815,9 @@ class ZeroTextEngine:
             o_w = rec["ocr"]
             col_w = rec["colour"]
         else:
-            c_w = float(clip_weight)
-            o_w = float(ocr_weight)
-            col_w = float(colour_weight)
+            c_w = max(0.0, float(clip_weight))
+            o_w = max(0.0, float(ocr_weight if ocr_weight is not None else rec["ocr"]))
+            col_w = max(0.0, float(colour_weight if colour_weight is not None else rec["colour"]))
 
         query_words, query_colours = self.analyse_query(query)
 
@@ -2000,8 +2089,9 @@ class ZeroTextEngine:
 
                 if prompts:
                     t_tokens = self.tokenizer(prompts).to(DEVICE)
+                    active_model = self._get_active_model()
                     with torch.inference_mode():
-                        t_embs = self.model.encode_text(t_tokens)
+                        t_embs = active_model.encode_text(t_tokens)
                         t_embs = t_embs / t_embs.norm(dim=-1, keepdim=True)
                         t_vec = t_embs.mean(dim=0, keepdim=True)
                         t_vec = (t_vec / t_vec.norm(dim=-1, keepdim=True)).cpu().numpy().astype("float32")
@@ -2023,9 +2113,9 @@ class ZeroTextEngine:
                 vec = emb_photo
 
         # Ensure L2-normalized vector for FAISS cosine similarity
-        norm = np.linalg.norm(vec, axis=-1, keepdims=True)
-        if norm > 1e-6:
-            vec = (vec / norm).astype("float32")
+        norm_val = float(np.linalg.norm(vec))
+        if norm_val > 1e-6:
+            vec = (vec / norm_val).astype("float32")
 
         # Step 3: FAISS cosine similarity search (IndexFlatIP on normalized vectors)
         k = min(top_k, self.index.ntotal)
@@ -2041,7 +2131,7 @@ class ZeroTextEngine:
             clamped = max(0.0, min(1.0, scaled))
             return float(clamped ** SKETCH_GAMMA)
 
-        # Step 5: Dimensionality reduction transform (UMAP 2D & 3D for query sketch)
+        # Step 5: Dimensionality reduction transform (UMAP 2D & 3D or fast barycentric interpolation)
         query_2d_coords = (0.0, 0.0)
         query_3d_coords = (0.0, 0.0, 0.0)
         try:
@@ -2051,6 +2141,29 @@ class ZeroTextEngine:
             if self.reducer_3d is not None:
                 q3 = self.reducer_3d.transform(vec)
                 query_3d_coords = (float(q3[0, 0]), float(q3[0, 1]), float(q3[0, 2]))
+            if self.reducer_2d is None or self.reducer_3d is None:
+                top_neighbors = []
+                for s_raw, idx_n in zip(scores[0][:4], indices[0][:4]):
+                    if 0 <= idx_n < len(self.metadata):
+                        fn_n = self.metadata[idx_n]["filename"]
+                        ci_n = self.cluster_lookup.get(fn_n)
+                        if ci_n:
+                            top_neighbors.append((max(0.01, float(s_raw)), ci_n))
+                if top_neighbors:
+                    sims_arr = np.array([s for s, _ in top_neighbors], dtype=np.float32)
+                    exp_w = np.exp(sims_arr * 5.0)
+                    norm_w = exp_w / (float(np.sum(exp_w)) + 1e-6)
+                    if self.reducer_2d is None:
+                        query_2d_coords = (
+                            float(sum(ci.get("x", 0.0) * w for (_, ci), w in zip(top_neighbors, norm_w))),
+                            float(sum(ci.get("y", 0.0) * w for (_, ci), w in zip(top_neighbors, norm_w))),
+                        )
+                    if self.reducer_3d is None:
+                        query_3d_coords = (
+                            float(sum(ci.get("x3d", 0.0) * w for (_, ci), w in zip(top_neighbors, norm_w))),
+                            float(sum(ci.get("y3d", 0.0) * w for (_, ci), w in zip(top_neighbors, norm_w))),
+                            float(sum(ci.get("z3d", 0.0) * w for (_, ci), w in zip(top_neighbors, norm_w))),
+                        )
         except Exception:
             pass
 
@@ -2251,9 +2364,9 @@ class ZeroTextEngine:
 
         # 1. Multi-scale test-time augmented visual embedding
         emb = self._compute_probe_image_ensemble(image, filename=filename)
-        norm = np.linalg.norm(emb, axis=-1, keepdims=True)
-        if norm > 1e-6:
-            emb = (emb / norm).astype("float32")
+        norm_val = float(np.linalg.norm(emb))
+        if norm_val > 1e-6:
+            emb = (emb / norm_val).astype("float32")
 
         # 2. In-memory multimodal feature extraction from dropped probe
         dropped_colours = self.extract_colours_from_image(image)
@@ -2541,10 +2654,9 @@ class ZeroTextEngine:
         self.load_clip()
         self.load_ocr()
 
-        extensions = [".jpg", ".jpeg", ".png", ".webp", ".bmp"]
         image_paths = [
             p for p in SAMPLE_DIR.iterdir()
-            if p.is_file() and p.suffix.lower() in extensions
+            if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in SUPPORTED_IMAGE_EXTENSIONS
         ]
         image_paths.sort()
 
@@ -2553,8 +2665,10 @@ class ZeroTextEngine:
         new_metadata = []
 
         # Reset in-memory lookups
-        self.ocr_lookup.clear()
-        self.colour_lookup.clear()
+        with self._lock:
+            self.ocr_lookup.clear()
+            self.colour_lookup.clear()
+            self._smart_vocab_cache = None
 
         for i, path in enumerate(image_paths, start=1):
             self._log(f"[{i}/{len(image_paths)}] Processing {path.name}...")
@@ -2577,15 +2691,17 @@ class ZeroTextEngine:
                 self._log(f"Error indexing {path.name}: {e}")
 
         if embeddings:
-            stacked = np.vstack(embeddings)
-            new_index = faiss.IndexFlatIP(DIMENSIONS)
-            new_index.add(stacked)
-            self.index = new_index
-            self.metadata = new_metadata
+            with self._lock:
+                stacked = np.vstack(embeddings)
+                new_index = faiss.IndexFlatIP(DIMENSIONS)
+                new_index.add(stacked)
+                self.index = new_index
+                self.metadata = new_metadata
 
-            self._log("Running 2D/3D UMAP and HDBSCAN clustering...")
-            self.run_clustering()
-            self._save_data()
+                self._log("Running 2D/3D UMAP and HDBSCAN clustering...")
+                self.run_clustering()
+                self._save_data()
+                self._smart_vocab_cache = None
 
         self._log(f"Re-indexing complete: {len(embeddings)} images indexed successfully!")
 
@@ -2594,6 +2710,16 @@ class ZeroTextEngine:
         file_paths: List[Path],
         callback: Optional[Callable[[Dict], None]] = None,
     ):
+        with self._lock:
+            if self.indexing_state.get("status") == "running":
+                self._log("Indexing job already in progress; ignoring overlapping request.")
+                return
+            self.indexing_state["status"] = "running"
+            self.indexing_state["total"] = len(file_paths)
+            self.indexing_state["current"] = 0
+            self.indexing_state["progress"] = 0
+            self.indexing_state["message"] = "Starting ingestion pipeline..."
+
         thread = threading.Thread(
             target=self._index_files_worker,
             args=(file_paths, callback),
@@ -2606,74 +2732,86 @@ class ZeroTextEngine:
         file_paths: List[Path],
         callback: Optional[Callable[[Dict], None]] = None,
     ):
-        with self._lock:
-            self.indexing_state["status"] = "running"
-            self.indexing_state["total"] = len(file_paths)
-            self.indexing_state["current"] = 0
-            self.indexing_state["progress"] = 0
+        processed_count = 0
+        final_message = "Indexing completed."
+        try:
+            self._log(f"Starting ingestion pipeline for {len(file_paths)} files...")
 
-        self._log(f"Starting ingestion pipeline for {len(file_paths)} files...")
+            with self._lock:
+                existing_filenames = {item["filename"] for item in self.metadata}
 
-        existing_filenames = {item["filename"] for item in self.metadata}
-        to_process = [p for p in file_paths if p.exists() and p.name not in existing_filenames]
+            seen_in_batch = set()
+            to_process = []
+            for p in file_paths:
+                if not p.is_file():
+                    continue
+                if p.name in existing_filenames or p.name in seen_in_batch:
+                    continue
+                seen_in_batch.add(p.name)
+                to_process.append(p)
 
-        if not to_process:
+            if not to_process:
+                final_message = "No new files to index"
+                return
+
+            self.load_clip()
+            self.load_ocr()
+
+            new_embeddings = []
+            new_metadata = []
+
+            total_files = len(to_process)
+            for i, path in enumerate(to_process, start=1):
+                with self._lock:
+                    self.indexing_state["current"] = i
+                    self.indexing_state["message"] = f"Processing ({i}/{total_files}): {path.name}"
+                    self.indexing_state["progress"] = int((i / (total_files + 1)) * 90)
+
+                try:
+                    with Image.open(path) as img:
+                        emb = self.compute_image_embedding(img)
+                    ocr_info = self.extract_ocr(path)
+                    colours = self.extract_colours(path)
+
+                    with self._lock:
+                        self.ocr_lookup[path.name] = ocr_info
+                        self.colour_lookup[path.name] = colours
+
+                    new_embeddings.append(emb)
+                    new_metadata.append({
+                        "filename": path.name,
+                        "path": str(path.resolve()),
+                    })
+                except Exception as e:
+                    self._log(f"Error processing {path.name}: {e}")
+
+            processed_count = len(new_embeddings)
+            if new_embeddings:
+                with self._lock:
+                    if self.index is None:
+                        self.index = faiss.IndexFlatIP(DIMENSIONS)
+                    stacked = np.vstack(new_embeddings)
+                    self.index.add(stacked)
+                    self.metadata.extend(new_metadata)
+                    self.run_clustering()
+                    self._save_data()
+                    self._smart_vocab_cache = None
+
+            final_message = f"Indexed {processed_count} new images successfully."
+        except Exception as e:
+            self._log(f"Ingestion worker failed: {e}")
+            final_message = f"Indexing error: {e}"
+        finally:
             with self._lock:
                 self.indexing_state["status"] = "idle"
-                self.indexing_state["message"] = "No new files to index"
                 self.indexing_state["progress"] = 100
+                self.indexing_state["message"] = final_message
+                snapshot = dict(self.indexing_state)
             if callback:
-                callback(self.indexing_state)
-            return
-
-        self.load_clip()
-        self.load_ocr()
-
-        new_embeddings = []
-        new_metadata = []
-
-        total_files = len(to_process)
-        for i, path in enumerate(to_process, start=1):
-            with self._lock:
-                self.indexing_state["current"] = i
-                self.indexing_state["message"] = f"Processing ({i}/{total_files}): {path.name}"
-                self.indexing_state["progress"] = int((i / (total_files + 1)) * 90)
-
-            try:
-                with Image.open(path) as img:
-                    emb = self.compute_image_embedding(img)
-                new_embeddings.append(emb)
-
-                ocr_info = self.extract_ocr(path)
-                with self._lock:
-                    self.ocr_lookup[path.name] = ocr_info
-
-                colours = self.extract_colours(path)
-                with self._lock:
-                    self.colour_lookup[path.name] = colours
-
-                new_metadata.append({
-                    "filename": path.name,
-                    "path": str(path.resolve()),
-                })
-            except Exception as e:
-                self._log(f"Error processing {path.name}: {e}")
-
-        if new_embeddings:
-            with self._lock:
-                stacked = np.vstack(new_embeddings)
-                self.index.add(stacked)
-                self.metadata.extend(new_metadata)
-                self.run_clustering()
-                self._save_data()
-
-        with self._lock:
-            self.indexing_state["status"] = "idle"
-            self.indexing_state["progress"] = 100
-            self.indexing_state["message"] = f"Indexed {len(new_embeddings)} new images successfully."
-
-        if callback:
-            callback(self.indexing_state)
+                try:
+                    callback(snapshot)
+                except Exception:
+                    pass
 
     def index_directory(
         self,
@@ -2684,15 +2822,15 @@ class ZeroTextEngine:
         if not dir_p.exists() or not dir_p.is_dir():
             raise FileNotFoundError(f"Directory not found: {directory_path}")
 
-        extensions = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.bmp"]
-        files = []
-        for ext in extensions:
-            if recursive:
-                files.extend(dir_p.rglob(ext))
-            else:
-                files.extend(dir_p.glob(ext))
-
-        valid_files = [f for f in files if not f.name.startswith(".") and ".venv" not in str(f)]
+        iterator = dir_p.rglob("*") if recursive else dir_p.glob("*")
+        excluded_parts = {".venv", ".git", "__pycache__", "node_modules"}
+        valid_files = [
+            f for f in iterator
+            if f.is_file()
+            and not f.name.startswith(".")
+            and f.suffix.lower() in SUPPORTED_IMAGE_EXTENSIONS
+            and not any(part in excluded_parts for part in f.parts)
+        ]
         valid_files.sort()
 
         if valid_files:
@@ -2756,6 +2894,8 @@ class ZeroTextEngine:
                 if item.get("full_text", "").strip()
             )
 
+            state_copy = dict(self.indexing_state)
+            state_copy["logs"] = list(self.indexing_state.get("logs", []))
             return {
                 "total_images": len(self.metadata),
                 "indexed_vectors": self.index.ntotal if self.index else 0,
@@ -2765,16 +2905,19 @@ class ZeroTextEngine:
                 "model_name": MODEL_NAME,
                 "device": DEVICE,
                 "model_ready": self.model_ready,
-                "indexing_state": self.indexing_state,
+                "indexing_state": state_copy,
             }
 
 
 # Singleton engine instance
 _engine_instance: Optional[ZeroTextEngine] = None
+_engine_init_lock = threading.Lock()
 
 
 def get_engine() -> ZeroTextEngine:
     global _engine_instance
     if _engine_instance is None:
-        _engine_instance = ZeroTextEngine()
+        with _engine_init_lock:
+            if _engine_instance is None:
+                _engine_instance = ZeroTextEngine()
     return _engine_instance

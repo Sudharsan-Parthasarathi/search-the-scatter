@@ -107,12 +107,14 @@ print("Unclustered images:", noise_count)
 print("\nRunning UMAP (2D & 3D)...")
 
 n_neighbors = min(5, index.ntotal - 1)
+init_mode = "random" if index.ntotal < 4 else "spectral"
 
 reducer = umap.UMAP(
     n_components=2,
     n_neighbors=n_neighbors,
     min_dist=0.1,
     metric="cosine",
+    init=init_mode,
     random_state=42
 )
 
@@ -123,6 +125,7 @@ reducer_3d = umap.UMAP(
     n_neighbors=n_neighbors,
     min_dist=0.1,
     metric="cosine",
+    init=init_mode,
     random_state=42
 )
 coordinates_3d = reducer_3d.fit_transform(embeddings)

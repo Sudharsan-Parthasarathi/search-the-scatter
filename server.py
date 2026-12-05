@@ -12,8 +12,10 @@ os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
 import base64
 import io
+import json
 import mimetypes
 import shutil
+import sys
 from pathlib import Path
 from typing import List, Optional
 
@@ -21,10 +23,17 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from PIL import Image
 
-from pipeline import BASE_DIR, DATA_DIR, SAMPLE_DIR, SKETCHES_DIR, get_engine
+from pipeline import (
+    BASE_DIR,
+    DATA_DIR,
+    SAMPLE_DIR,
+    SKETCHES_DIR,
+    SUPPORTED_IMAGE_EXTENSIONS,
+    get_engine,
+)
 
 app = FastAPI(
     title="ZeroText API",
@@ -32,11 +41,11 @@ app = FastAPI(
     version="3.0.0",
 )
 
-# Enable CORS for local development
+# Enable CORS for local development (credentials disabled with wildcard origin)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -125,12 +134,54 @@ def toggle_turbo_mode(enabled: Optional[bool] = None):
     }
 
 
+def _clamp_top_k(top_k: int, default: int = 25) -> int:
+    try:
+        val = int(top_k)
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(val, 500))
+
+
+def _decode_base64_rgb_image(data_url_or_b64: str) -> Image.Image:
+    if not data_url_or_b64 or not isinstance(data_url_or_b64, str):
+        raise ValueError("Empty image payload")
+    data_str = data_url_or_b64.split(",", 1)[1] if "," in data_url_or_b64 else data_url_or_b64
+    img_bytes = base64.b64decode(data_str, validate=False)
+    with Image.open(io.BytesIO(img_bytes)) as raw_img:
+        raw_img.load()
+        if raw_img.mode in ("RGBA", "LA") or (raw_img.mode == "P" and "transparency" in raw_img.info):
+            bg = Image.new("RGBA", raw_img.size, (255, 255, 255, 255))
+            bg.alpha_composite(raw_img.convert("RGBA"))
+            return bg.convert("RGB")
+        return raw_img.convert("RGB")
+
+
+def _resolve_safe_file(directory: Path, filename: str) -> Optional[Path]:
+    safe_name = Path(filename).name
+    if not safe_name or safe_name in (".", ".."):
+        return None
+    base_resolved = directory.resolve()
+    candidate = (directory / safe_name).resolve()
+    try:
+        if candidate.is_relative_to(base_resolved) and candidate.is_file():
+            return candidate
+    except Exception:
+        return None
+    return None
+
+
 @app.post("/api/browse/folder")
 def browse_local_folder():
     """
     Opens the native Windows/OS folder picker dialog so the user
     can click and choose any folder without manual typing.
     """
+    if sys.platform != "win32" and not os.environ.get("DISPLAY"):
+        return {
+            "status": "error",
+            "message": "Folder dialog unavailable in headless environment. Enter path manually.",
+            "directory": "",
+        }
     try:
         import tkinter as tk
         from tkinter import filedialog
@@ -151,11 +202,12 @@ def get_benchmark_results():
     """Returns the latest benchmark report metrics."""
     for name in ["BENCHMARK_REPORT.json", "detailed_benchmark.json"]:
         report_path = BASE_DIR / name
-        if report_path.exists():
+        if report_path.is_file():
             try:
                 with open(report_path, "r", encoding="utf-8") as f:
                     return json.load(f)
-            except Exception:
+            except Exception as e:
+                print(f"[ZERO-TEXT] Failed reading benchmark report {name}: {e}")
                 continue
     return {"status": "not_run", "message": "Benchmark report not generated yet."}
 
@@ -164,7 +216,7 @@ def get_benchmark_results():
 def get_benchmark_pdf():
     """Serves the generated BENCHMARK_REPORT.pdf."""
     pdf_path = BASE_DIR / "BENCHMARK_REPORT.pdf"
-    if pdf_path.exists():
+    if pdf_path.is_file():
         return FileResponse(pdf_path, media_type="application/pdf", filename="BENCHMARK_REPORT.pdf")
     raise HTTPException(status_code=404, detail="Benchmark PDF not generated yet.")
 
@@ -176,18 +228,22 @@ def get_images():
 
 @app.get("/api/image/{filename}")
 def get_image(filename: str):
-    path_str = engine.get_image_path(filename)
-    path = Path(path_str)
-    if not path.exists():
-        alt_path = SAMPLE_DIR / filename
-        if alt_path.exists():
-            path = alt_path
-        else:
-            alt_sketch = SKETCHES_DIR / filename
-            if alt_sketch.exists():
-                path = alt_sketch
-            else:
-                raise HTTPException(status_code=404, detail=f"Image {filename} not found.")
+    safe_name = Path(filename).name
+    if not safe_name or safe_name in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+
+    path = None
+    path_str = engine.get_image_path(safe_name)
+    if path_str:
+        cand = Path(path_str)
+        if cand.is_file():
+            path = cand
+
+    if path is None:
+        path = _resolve_safe_file(SAMPLE_DIR, safe_name) or _resolve_safe_file(SKETCHES_DIR, safe_name)
+
+    if path is None:
+        raise HTTPException(status_code=404, detail=f"Image {safe_name} not found.")
 
     mime_type, _ = mimetypes.guess_type(str(path))
     return FileResponse(path, media_type=mime_type or "image/jpeg")
@@ -195,14 +251,17 @@ def get_image(filename: str):
 
 @app.delete("/api/image/{filename}")
 def delete_image(filename: str):
-    success = engine.delete_image(filename)
+    safe_name = Path(filename).name
+    if not safe_name or safe_name in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+    success = engine.delete_image(safe_name)
     if not success:
-        raise HTTPException(status_code=404, detail=f"Image {filename} not found or could not be deleted.")
-    return {"status": "ok", "message": f"Image {filename} deleted successfully.", "filename": filename}
+        raise HTTPException(status_code=404, detail=f"Image {safe_name} not found or could not be deleted.")
+    return {"status": "ok", "message": f"Image {safe_name} deleted successfully.", "filename": safe_name}
 
 
 @app.get("/api/search/recommend_weights")
-def get_recommended_weights(query: str):
+def get_recommended_weights(query: str = ""):
     """
     Analyzes query and dynamically decides recommended scoring weights.
     Satisfies: 'recommended CLIP OCR Dominant colour deciding thing'.
@@ -212,6 +271,7 @@ def get_recommended_weights(query: str):
 
 @app.post("/api/search/hybrid")
 def search_hybrid(req: HybridSearchRequest):
+    top_k = _clamp_top_k(req.top_k, default=50)
     results, rec = engine.hybrid_search(
         query=req.query,
         clip_weight=req.clip_weight,
@@ -219,7 +279,7 @@ def search_hybrid(req: HybridSearchRequest):
         colour_weight=req.colour_weight,
         auto_weights=req.auto_weights,
         cluster_filter=req.cluster_filter,
-        top_k=req.top_k,
+        top_k=top_k,
     )
     words, colours = engine.analyse_query(req.query)
     return {
@@ -235,24 +295,13 @@ def search_hybrid(req: HybridSearchRequest):
 @app.post("/api/search/sketch")
 def search_sketch(req: SketchSearchRequest):
     try:
-        data_str = req.sketch_data
-        if "," in data_str:
-            data_str = data_str.split(",", 1)[1]
-        img_bytes = base64.b64decode(data_str)
-        raw_img = Image.open(io.BytesIO(img_bytes))
-        # Ensure transparent PNGs/sketches are cleanly composited on solid white background
-        if raw_img.mode in ("RGBA", "LA") or (raw_img.mode == "P" and "transparency" in raw_img.info):
-            bg = Image.new("RGBA", raw_img.size, (255, 255, 255, 255))
-            bg.alpha_composite(raw_img.convert("RGBA"))
-            img = bg.convert("RGB")
-        else:
-            img = raw_img.convert("RGB")
+        img = _decode_base64_rgb_image(req.sketch_data)
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid sketch data: {e}")
 
     results = engine.sketch_search(
         img,
-        top_k=req.top_k,
+        top_k=_clamp_top_k(req.top_k, default=25),
         text_hint=req.text_hint,
         is_canvas_sketch=req.is_canvas_sketch,
     )
@@ -264,7 +313,10 @@ def search_sketch(req: SketchSearchRequest):
 
 @app.post("/api/search/color")
 def search_color(req: ColorSearchRequest):
-    results = engine.color_search(req.hex, top_k=req.top_k)
+    try:
+        results = engine.color_search(req.hex, top_k=_clamp_top_k(req.top_k, default=25))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     return {
         "color": req.hex,
         "total_results": len(results),
@@ -274,9 +326,10 @@ def search_color(req: ColorSearchRequest):
 
 @app.post("/api/search/similar")
 def search_similar(req: SimilarSearchRequest):
-    results = engine.similar_images(req.filename, top_k=req.top_k)
+    safe_name = Path(req.filename).name
+    results = engine.similar_images(safe_name, top_k=_clamp_top_k(req.top_k, default=15))
     return {
-        "target": req.filename,
+        "target": safe_name,
         "total_results": len(results),
         "results": results,
     }
@@ -285,24 +338,15 @@ def search_similar(req: SimilarSearchRequest):
 @app.post("/api/search/image_probe")
 def search_image_probe(req: ImageProbeRequest):
     try:
-        data_str = req.image_data
-        if "," in data_str:
-            data_str = data_str.split(",", 1)[1]
-        img_bytes = base64.b64decode(data_str)
-        raw_img = Image.open(io.BytesIO(img_bytes))
-        if raw_img.mode in ("RGBA", "LA") or (raw_img.mode == "P" and "transparency" in raw_img.info):
-            bg = Image.new("RGBA", raw_img.size, (255, 255, 255, 255))
-            bg.alpha_composite(raw_img.convert("RGBA"))
-            img = bg.convert("RGB")
-        else:
-            img = raw_img.convert("RGB")
+        img = _decode_base64_rgb_image(req.image_data)
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid image data: {e}")
 
+    safe_name = Path(req.filename or "dropped_image.png").name or "dropped_image.png"
     return engine.image_probe_search(
         img,
-        filename=req.filename or "dropped_image.png",
-        top_k=req.top_k,
+        filename=safe_name,
+        top_k=_clamp_top_k(req.top_k, default=15),
     )
 
 
@@ -338,41 +382,75 @@ def get_feedback_stats():
 @app.post("/api/index/upload")
 def upload_and_index(payload: UploadPayload):
     saved_paths = []
-    upload_dir = DATA_DIR / "sample_images"
+    skipped_files = []
+    upload_dir = (DATA_DIR / "sample_images").resolve()
     upload_dir.mkdir(parents=True, exist_ok=True)
 
     for item in payload.files:
-        fn = Path(item.filename).name
-        if not fn:
+        raw_name = Path(item.filename).name
+        if not raw_name or raw_name in (".", ".."):
             continue
-        try:
-            data_str = item.data
-            if "," in data_str:
-                data_str = data_str.split(",", 1)[1]
-            img_bytes = base64.b64decode(data_str)
-            dest = upload_dir / fn
-            with open(dest, "wb") as f:
-                f.write(img_bytes)
-            saved_paths.append(dest)
-        except Exception as e:
-            print(f"Failed to save upload {fn}: {e}")
+        suffix = Path(raw_name).suffix.lower()
+        if suffix not in SUPPORTED_IMAGE_EXTENSIONS:
+            skipped_files.append(raw_name)
+            continue
 
-    if saved_paths:
-        engine.index_files_background(saved_paths)
+        try:
+            data_str = item.data.split(",", 1)[1] if "," in item.data else item.data
+            img_bytes = base64.b64decode(data_str)
+            # Validate image payload before persisting
+            with Image.open(io.BytesIO(img_bytes)) as test_img:
+                test_img.verify()
+
+            # Deduplicate filename if it already exists on disk so existing files are not clobbered
+            candidate = (upload_dir / raw_name).resolve()
+            if not candidate.is_relative_to(upload_dir):
+                continue
+            if candidate.exists():
+                stem = Path(raw_name).stem
+                counter = 1
+                while (upload_dir / f"{stem}_{counter}{suffix}").exists():
+                    counter += 1
+                candidate = (upload_dir / f"{stem}_{counter}{suffix}").resolve()
+
+            with open(candidate, "wb") as f:
+                f.write(img_bytes)
+            saved_paths.append(candidate)
+        except Exception as e:
+            print(f"Failed to save upload {raw_name}: {e}")
+            skipped_files.append(raw_name)
+
+    if not saved_paths:
+        raise HTTPException(
+            status_code=400,
+            detail="No valid image files found in upload payload.",
+        )
+
+    engine.index_files_background(saved_paths)
 
     return {
         "message": f"Received {len(saved_paths)} images. Background indexing started.",
         "files": [p.name for p in saved_paths],
+        "skipped": skipped_files,
     }
 
 
 @app.post("/api/index/directory")
 def index_directory(req: DirectoryIndexRequest):
+    dir_str = (req.directory_path or "").strip()
+    if not dir_str:
+        raise HTTPException(status_code=400, detail="Directory path must not be empty.")
     try:
-        found_count = engine.index_directory(req.directory_path, recursive=req.recursive)
+        found_count = engine.index_directory(dir_str, recursive=req.recursive)
+        if found_count == 0:
+            return {
+                "message": f"No supported images found in {dir_str}.",
+                "directory": dir_str,
+                "images_found": 0,
+            }
         return {
-            "message": f"Found {found_count} images in {req.directory_path}. Indexing started in background.",
-            "directory": req.directory_path,
+            "message": f"Found {found_count} images in {dir_str}. Indexing started in background.",
+            "directory": dir_str,
             "images_found": found_count,
         }
     except FileNotFoundError as e:
@@ -383,8 +461,7 @@ def index_directory(req: DirectoryIndexRequest):
 
 @app.get("/api/index/status")
 def get_indexing_status():
-    with engine._lock:
-        return dict(engine.indexing_state)
+    return engine.get_system_status()["indexing_state"]
 
 
 @app.post("/api/recluster")
@@ -402,19 +479,20 @@ def recluster_images():
 def get_sample_sketches():
     sketches = []
     if SKETCHES_DIR.exists():
-        for p in sorted(SKETCHES_DIR.glob("*.*")):
-            if p.suffix.lower() in [".jpg", ".jpeg", ".png", ".webp"]:
+        from urllib.parse import quote
+        for p in sorted(SKETCHES_DIR.iterdir()):
+            if p.is_file() and p.suffix.lower() in SUPPORTED_IMAGE_EXTENSIONS:
                 sketches.append({
                     "filename": p.name,
-                    "url": f"/api/sketches/{p.name}",
+                    "url": f"/api/sketches/{quote(p.name)}",
                 })
     return sketches
 
 
 @app.get("/api/sketches/{filename}")
 def get_sample_sketch_file(filename: str):
-    p = SKETCHES_DIR / filename
-    if not p.exists():
+    p = _resolve_safe_file(SKETCHES_DIR, filename)
+    if p is None:
         raise HTTPException(status_code=404, detail="Sketch not found.")
     mime_type, _ = mimetypes.guess_type(str(p))
     return FileResponse(p, media_type=mime_type or "image/jpeg")
