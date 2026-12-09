@@ -1,6 +1,16 @@
-# 🌌 ZeroText — Multimodal Visual Galaxy & Semantic Discovery Engine
+---
+title: Search the Scatter
+emoji: 🌌
+colorFrom: cyan
+colorTo: pink
+sdk: docker
+app_port: 7860
+pinned: false
+---
 
-> **ZeroText** is a next-generation visual discovery and multimodal semantic search application. It unifies **OpenCLIP ViT-B/32 neural representations**, **RapidOCR text extraction**, **K-Means dominant color clustering**, and **3D WebGL / UMAP galaxy projections** into an interactive standalone web application.
+# 🌌 Search the Scatter — Multimodal Visual Galaxy & Semantic Discovery Engine
+
+> **Search the Scatter** is a next-generation visual discovery and multimodal semantic search application. It unifies **OpenCLIP ViT-B/32 neural representations**, **RapidOCR text extraction**, **K-Means dominant color clustering**, and **3D WebGL / UMAP galaxy projections** into an interactive standalone web application.
 
 ---
 
