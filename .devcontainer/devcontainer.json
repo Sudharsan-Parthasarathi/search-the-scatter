@@ -1,0 +1,14 @@
+{
+  "name": "Search the Scatter",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {},
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 && pip install --no-cache-dir -r requirements.txt",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Search the Scatter",
+      "onAutoForward": "openBrowser",
+      "visibility": "public"
+    }
+  }
+}
