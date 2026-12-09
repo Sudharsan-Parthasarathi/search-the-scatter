@@ -1740,86 +1740,115 @@ document.addEventListener('DOMContentLoaded', () => {
     dropZone.addEventListener('drop', handleDroppedFiles);
   }
 
+  function compressImageForProbe(file, maxDim = 768) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read image file'));
+      reader.onload = evt => {
+        const rawDataUrl = evt.target.result;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.88));
+          } catch (e) {
+            resolve(rawDataUrl);
+          }
+        };
+        img.onerror = () => resolve(rawDataUrl);
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function handleImageFileDrop(file) {
     showToast(`🛰️ Scanning ${file.name} — computing CLIP visual embedding...`, 4000);
-    const reader = new FileReader();
+    try {
+      const dataUrl = await compressImageForProbe(file, 768);
+      const res = await fetch(apiUrl('/api/search/image_probe'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image_data: dataUrl,
+          filename: file.name,
+          top_k: 15
+        })
+      });
 
-    reader.onload = async evt => {
-      const dataUrl = evt.target.result;
-      try {
-        const res = await fetch(apiUrl('/api/search/image_probe'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image_data: dataUrl,
-            filename: file.name,
-            top_k: 15
-          })
-        });
-
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}: ${res.statusText}` }));
-          showToast(`Image probe failed: ${err.detail || 'Server error'}`);
-          return;
-        }
-
-        const data = await res.json();
-        const probe = data.probe;
-        activeProbeData = probe;
-
-        // 1. Automatically switch to 3D Galaxy view
-        setView('galaxy3d');
-
-        // 2. Display results in views
-        state.displayedImages = data.results;
-        state.activeSearch = {
-          type: 'image_probe',
-          query: `Probe: ${file.name}`,
-          timestamp: Date.now()
-        };
-        updateAllViews();
-        renderResultsDock(data.results);
-
-        // 3. Project glowing test probe in 3D Galaxy & 2D Star Map
-        if (galaxy3d && galaxy3d.setTestProbe) {
-          galaxy3d.setTestProbe(probe, data.results);
-        }
-        if (galaxy2d && galaxy2d.setTestProbe) {
-          galaxy2d.setTestProbe(probe, data.results);
-        }
-
-        // 4. Open right inspector popup for nearest neighbor (like usual search)
-        if (data.results && data.results.length > 0) {
-          const topNeighbor = data.results[0];
-          selectItem(topNeighbor);
-          updateSpotlightHUD(topNeighbor, data.results.length);
-        }
-
-        // Update Probe Telemetry HUD
-        if (probeHud) {
-          if (probeThumb) probeThumb.src = probe.thumbnail || dataUrl;
-          if (probeFilename) probeFilename.textContent = probe.filename || file.name;
-          if (probeCluster) {
-            probeCluster.textContent = probe.predicted_cluster === -1 ? 'Outlier / Noise' : `Cluster ${probe.predicted_cluster}`;
-            probeCluster.style.color = probe.predicted_cluster_color || '#ffd166';
-          }
-          if (probeNeighbor && data.results.length > 0) {
-            probeNeighbor.textContent = data.results[0].filename;
-          }
-          if (probeSim && data.results.length > 0) {
-            probeSim.textContent = `${Math.round(data.results[0].final * 100)}% match`;
-          }
-          probeHud.style.display = 'flex';
-        }
-
-        showToast(`✨ Probe landed near Cluster ${probe.predicted_cluster}! Top match: ${data.results[0]?.filename}`);
-      } catch (err) {
-        console.error('Image probe error:', err);
-        showToast('Image probe failed. Check console for details.');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}: ${res.statusText}` }));
+        showToast(`Image probe failed: ${err.detail || 'Server error'}`);
+        return;
       }
-    };
 
-    reader.readAsDataURL(file);
+      const data = await res.json();
+      const probe = data.probe;
+      activeProbeData = probe;
+
+      // 1. Automatically switch to 3D Galaxy view
+      setView('galaxy3d');
+
+      // 2. Display results in views
+      state.displayedImages = data.results;
+      state.activeSearch = {
+        type: 'image_probe',
+        query: `Probe: ${file.name}`,
+        timestamp: Date.now()
+      };
+      updateAllViews();
+      renderResultsDock(data.results);
+
+      // 3. Project glowing test probe in 3D Galaxy & 2D Star Map
+      if (galaxy3d && galaxy3d.setTestProbe) {
+        galaxy3d.setTestProbe(probe, data.results);
+      }
+      if (galaxy2d && galaxy2d.setTestProbe) {
+        galaxy2d.setTestProbe(probe, data.results);
+      }
+
+      // 4. Open right inspector popup for nearest neighbor (like usual search)
+      if (data.results && data.results.length > 0) {
+        const topNeighbor = data.results[0];
+        selectItem(topNeighbor);
+        updateSpotlightHUD(topNeighbor, data.results.length);
+      }
+
+      // Update Probe Telemetry HUD
+      if (probeHud) {
+        if (probeThumb) probeThumb.src = probe.thumbnail || dataUrl;
+        if (probeFilename) probeFilename.textContent = probe.filename || file.name;
+        if (probeCluster) {
+          probeCluster.textContent = probe.predicted_cluster === -1 ? 'Outlier / Noise' : `Cluster ${probe.predicted_cluster}`;
+          probeCluster.style.color = probe.predicted_cluster_color || '#ffd166';
+        }
+        if (probeNeighbor && data.results.length > 0) {
+          probeNeighbor.textContent = data.results[0].filename;
+        }
+        if (probeSim && data.results.length > 0) {
+          probeSim.textContent = `${Math.round(data.results[0].final * 100)}% match`;
+        }
+        probeHud.style.display = 'flex';
+      }
+
+      showToast(`✨ Probe landed near Cluster ${probe.predicted_cluster}! Top match: ${data.results[0]?.filename}`);
+    } catch (err) {
+      console.error('Image probe error:', err);
+      showToast('Image probe failed. Check console for details.');
+    }
   }
 
   // -------------------------------------------------------------
