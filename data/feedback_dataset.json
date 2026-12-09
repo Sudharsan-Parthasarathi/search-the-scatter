@@ -926,5 +926,37 @@
         "timestamp": "2026-11-24T06:34:42Z",
         "session_id": "",
         "enriched": false
+    },
+    {
+        "id": "fb_4a3c3972f9",
+        "search_type": "sketch",
+        "feedback": "positive",
+        "filename": "2164883-2000x1191-desktop-hd-hogwarts-castle-wallpaper-image.jpg",
+        "query": "",
+        "query_normalized": "",
+        "sketch_hash": "4bd2485baa9ba9cc",
+        "text_hint": "",
+        "score": 0.0014,
+        "cluster": -1,
+        "category": "2164883 2000X1191 Desktop Hd Hogwarts Castle Wallpaper Image",
+        "timestamp": "2026-12-09T08:07:18Z",
+        "session_id": "",
+        "enriched": true
+    },
+    {
+        "id": "fb_4b515d41b4",
+        "search_type": "sketch",
+        "feedback": "negative",
+        "filename": "WIN_20261016_21_52_16_Pro.jpg",
+        "query": "",
+        "query_normalized": "",
+        "sketch_hash": "4bd2485baa9ba9cc",
+        "text_hint": "",
+        "score": 0.2055,
+        "cluster": -1,
+        "category": "Win 20261016 21 52 16 Pro",
+        "timestamp": "2026-12-09T08:07:25Z",
+        "session_id": "",
+        "enriched": false
     }
 ]

@@ -2,9 +2,21 @@
    ZERO-TEXT INTERACTIVE DEMO TOUR STYLESHEET (tour.css)
    ============================================================ */
 
-/* 1. Backdrop Overlay:
-   Blurs and darkens the entire interface behind the tour.
-*/
+/* Header Tour Button */
+.btn-tour-trigger {
+  color: #00f5d4 !important;
+  background: rgba(0, 245, 212, 0.08) !important;
+  border: 1px solid rgba(0, 245, 212, 0.25) !important;
+  font-weight: 600;
+}
+
+.btn-tour-trigger:hover {
+  color: #ffffff !important;
+  background: rgba(0, 245, 212, 0.18) !important;
+  border-color: rgba(0, 245, 212, 0.55) !important;
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.28);
+}
+
 /* 1. Backdrop Overlay:
    Clean semi-transparent backdrop without GPU blur artifacts.
 */
@@ -88,19 +100,12 @@ body.tour-view-controls .tour-backdrop {
   border-radius: 10px;
 }
 
-/* Ensure HUD controls stay in absolute bottom-left position and visible */
+/* Keep HUD controls in their original centered position, only elevating z-index */
 .galaxy-hud.tour-highlight-active,
 body.tour-view-controls .galaxy-hud {
-  position: absolute !important;
-  bottom: 20px !important;
-  left: 24px !important;
-  display: flex !important;
-  align-items: center !important;
   opacity: 1 !important;
   visibility: visible !important;
   z-index: 99996 !important;
-  width: auto !important;
-  max-width: fit-content !important;
 }
 
 /* Elevate header, search-hub, viewport, and modals when their children are highlighted */

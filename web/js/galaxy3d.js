@@ -738,8 +738,9 @@ class Galaxy3D {
       ctx.stroke();
       ctx.globalAlpha = 1.0;
 
-      // Label & Match Badge
-      if (p.scale > 0.35 || isSelected || isTopMatch) {
+      // Label & Match Badge (displayed only while hovering)
+      const isHovered = this.hoveredItem && this.hoveredItem.filename === p.filename;
+      if (isHovered) {
         ctx.fillStyle = isSelected ? '#70e1d1' : (isTopMatch ? '#ffd166' : '#e0e8f5');
         ctx.font = `${Math.round(isSelected || isTopMatch ? 12 : 10 * p.scale)}px Segoe UI, sans-serif`;
         const text = isTopMatch ? `${p.filename.split('.')[0]} (${Math.round(score * 100)}%)` : p.filename.split('.')[0];
@@ -811,6 +812,7 @@ class Galaxy3D {
         this._hoveredNodeMesh.userData.haloMesh.material.opacity = prevIsSelected ? 0.85 : (prevIsTopMatch ? 0.6 : 0.0);
         this._hoveredNodeMesh = null;
       }
+      this.hoveredItem = null;
       if (this.options.onHover) {
         this.options.onHover(null, 0, 0);
       }
@@ -867,6 +869,7 @@ class Galaxy3D {
       }
     }
 
+    this.hoveredItem = hitItem;
     if (this.options.onHover) {
       this.options.onHover(hitItem, e.clientX, e.clientY);
     }

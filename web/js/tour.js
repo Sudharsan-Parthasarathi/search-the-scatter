@@ -29,10 +29,10 @@
   const TOUR_STEPS = [
     {
       id: 'welcome',
-      title: 'Welcome to ZeroText',
+      title: 'Welcome to Search the Scatter',
       tag: 'ARCHITECTURE & OVERVIEW',
       description:
-        'ZeroText is an end-to-end multimodal search & visual discovery engine. It unifies <b>OpenCLIP visual embeddings</b>, <b>RapidOCR in-image text detection</b>, <b>Median-Cut dominant color extraction</b>, and <b>HDBSCAN / UMAP clustering</b> into a 3D celestial galaxy.',
+        'Search the Scatter is an end-to-end multimodal search & visual discovery engine. It unifies <b>OpenCLIP visual embeddings</b>, <b>RapidOCR in-image text detection</b>, <b>Median-Cut dominant color extraction</b>, and <b>HDBSCAN / UMAP clustering</b> into a 3D celestial galaxy.',
       target: '.brand',
       placement: 'bottom',
       action: () => {
@@ -122,18 +122,12 @@
     },
     {
       id: 'smart_vocab',
-      title: 'Dynamic Smart Vocab Chips',
+      title: 'Live Typing Search Suggestions',
       tag: 'DATASET INSIGHTS',
       description:
-        'Automatically extracted dataset vocabulary tags inside Search Options. Clicking any chip instantly triggers a precision search for concepts known to exist within your indexed images.',
-      target: '#smart-vocab-bar',
-      placement: 'bottom',
-      action: () => {
-        const drawer = document.getElementById('weights-drawer');
-        if (drawer && !drawer.classList.contains('open')) {
-          drawer.classList.add('open');
-        }
-      }
+        'As you type, live autocomplete suggestions pull matching dataset concepts, OCR terms, and dominant colors—so you get instant, accurate search ideas without clutter.',
+      target: '.search-floating-bar',
+      placement: 'bottom'
     },
     {
       id: 'ai_decider',
@@ -234,9 +228,13 @@
       title: 'Ready to Explore & Present!',
       tag: 'DEMO READY',
       description:
-        'You are now equipped with the full tour. You can replay this tour anytime with the <b>"🎓 Demo Tour"</b> button in the header, or click any step in the step navigator during your presentation.',
+        'You are now equipped with the full tour. You can replay this tour anytime with the <b>"Tour"</b> button in the header, or click any step in the step navigator during your presentation.',
       target: '.brand',
-      placement: 'bottom'
+      placement: 'bottom',
+      action: () => {
+        const modalBenchmark = document.getElementById('modal-benchmark');
+        if (modalBenchmark) modalBenchmark.style.display = 'none';
+      }
     }
   ];
 
@@ -697,7 +695,7 @@
           left = targetRect.left + targetRect.width / 2 - cardWidth / 2;
         } else if (placement === 'top') {
           top = targetRect.top - cardHeight - (gap + 8);
-          left = Math.max(16, targetRect.left);
+          left = targetRect.left + targetRect.width / 2 - cardWidth / 2;
         } else if (placement === 'left') {
           top = targetRect.top;
           left = targetRect.left - cardWidth - gap;

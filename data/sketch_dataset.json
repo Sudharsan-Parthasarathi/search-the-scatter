@@ -323,5 +323,18 @@
         "cluster": -1,
         "timestamp": "2026-11-24T06:19:01Z",
         "validated": true
+    },
+    {
+        "id": "sketch_4bd2485baa9b",
+        "sketch_hash": "4bd2485baa9ba9cc",
+        "sketch_file": "user_validated/sketch_4bd2485baa9ba9cc.png",
+        "filename": "2164883-2000x1191-desktop-hd-hogwarts-castle-wallpaper-image.jpg",
+        "path": "E:\\zero-text-app\\data\\sample_images\\2164883-2000x1191-desktop-hd-hogwarts-castle-wallpaper-image.jpg",
+        "category": "2164883 2000X1191 Desktop Hd Hogwarts Castle Wallpaper Image",
+        "text_hint": "",
+        "score": 0.0014,
+        "cluster": -1,
+        "timestamp": "2026-12-09T08:07:18Z",
+        "validated": true
     }
 ]

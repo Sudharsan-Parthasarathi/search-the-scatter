@@ -69,8 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     weightColourVal: document.getElementById('val-colour'),
     clusterPillsContainer: document.getElementById('cluster-pills'),
     queryInsights: document.getElementById('query-insights'),
-    smartVocabBar: document.getElementById('smart-vocab-bar'),
-    smartVocabTrack: document.getElementById('smart-vocab-track'),
+    searchSuggestions: document.getElementById('search-suggestions'),
 
     // AI Decider & Presets
     deciderLabel: document.getElementById('decider-label'),
@@ -369,12 +368,12 @@ document.addEventListener('DOMContentLoaded', () => {
           if (el.loadingBanner) {
             el.loadingBanner.style.display = 'flex';
             const msg = document.getElementById('loading-banner-msg');
-            if (msg) msg.textContent = `Connecting to ZeroText AI engine (attempt ${attempt}/${retries})…`;
+            if (msg) msg.textContent = `Connecting to Search the Scatter AI engine (attempt ${attempt}/${retries})…`;
           }
           await new Promise(res => setTimeout(res, delay));
         } else {
           console.error('Failed to load initial data after retries:', err);
-          showToast('Could not connect to ZeroText backend. Please ensure server is running.');
+          showToast('Could not connect to Search the Scatter backend. Please ensure server is running.');
         }
       }
     }
@@ -463,51 +462,56 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------------------------
-  // IN-GALAXY SMART VOCABULARY SUGGESTIONS
+  // LIVE-TYPING SEARCH SUGGESTIONS (AUTOCOMPLETE)
   // -------------------------------------------------------------
-  function renderSmartVocabChips(filterQuery = '') {
-    const track = el.smartVocabTrack;
-    if (!track) return;
+  let activeSuggestionIdx = -1;
 
-    track.innerHTML = '';
-    const query = (filterQuery || '').trim().toLowerCase();
-
-    let candidateChips = state.smartVocab || [];
-
-    if (query) {
-      candidateChips = candidateChips.filter(chip =>
-        chip.text.toLowerCase().includes(query)
-      );
-      // Sort matches: startsWith first, then contains
-      candidateChips.sort((a, b) => {
-        const aStarts = a.text.toLowerCase().startsWith(query);
-        const bStarts = b.text.toLowerCase().startsWith(query);
-        if (aStarts && !bStarts) return -1;
-        if (!aStarts && bStarts) return 1;
-        return a.text.localeCompare(b.text);
-      });
+  function hideSearchSuggestions() {
+    if (el.searchSuggestions) {
+      el.searchSuggestions.style.display = 'none';
+      el.searchSuggestions.innerHTML = '';
     }
+    activeSuggestionIdx = -1;
+  }
 
-    if (!candidateChips.length) {
-      track.innerHTML = `<span style="font-size:0.75rem;color:var(--text-dim);padding:3px 10px;">No dataset vocabulary matches "${escapeHtml(filterQuery)}"</span>`;
+  function renderSmartVocabChips(filterQuery = '') {
+    const box = el.searchSuggestions;
+    if (!box) return;
+
+    const query = (filterQuery || '').trim().toLowerCase();
+    if (!query) {
+      hideSearchSuggestions();
       return;
     }
 
-    // Limit to top 24 visible chips for clean horizontal layout
-    const visibleChips = candidateChips.slice(0, 24);
+    let candidateChips = (state.smartVocab || []).filter(chip =>
+      chip.text.toLowerCase().includes(query)
+    );
 
-    visibleChips.forEach(chip => {
-      const chipEl = document.createElement('div');
-      chipEl.className = 'vocab-chip';
-      chipEl.dataset.category = chip.category || 'visual';
-      chipEl.dataset.term = chip.text;
+    // Sort matches: startsWith first, then alphabetical
+    candidateChips.sort((a, b) => {
+      const aStarts = a.text.toLowerCase().startsWith(query);
+      const bStarts = b.text.toLowerCase().startsWith(query);
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+      return a.text.localeCompare(b.text);
+    });
 
-      // Active state if matching search input exactly
-      if (el.searchInput && el.searchInput.value.trim().toLowerCase() === chip.text.toLowerCase()) {
-        chipEl.classList.add('active');
-      }
+    if (!candidateChips.length) {
+      hideSearchSuggestions();
+      return;
+    }
 
-      // Icon or Color Dot
+    box.innerHTML = '';
+    activeSuggestionIdx = -1;
+    const visibleChips = candidateChips.slice(0, 10);
+
+    visibleChips.forEach((chip, idx) => {
+      const itemEl = document.createElement('div');
+      itemEl.className = 'search-suggestion-item';
+      itemEl.setAttribute('role', 'option');
+      itemEl.dataset.term = chip.text;
+
       let iconHtml = '';
       if (chip.category === 'colour' && chip.hex) {
         iconHtml = `<span class="vocab-color-dot" style="background:${chip.hex};"></span>`;
@@ -515,38 +519,42 @@ document.addEventListener('DOMContentLoaded', () => {
         iconHtml = `<span class="vocab-chip-icon">${chip.icon || '✦'}</span>`;
       }
 
-      // Highlight matched letters if user is typing
       let textHtml = escapeHtml(chip.text);
-      if (query && textHtml.toLowerCase().includes(query)) {
-        const idx = textHtml.toLowerCase().indexOf(query);
-        const match = textHtml.substr(idx, query.length);
-        textHtml = `${textHtml.substring(0, idx)}<mark>${match}</mark>${textHtml.substring(idx + query.length)}`;
+      const matchIdx = textHtml.toLowerCase().indexOf(query);
+      if (matchIdx !== -1) {
+        const match = textHtml.substr(matchIdx, query.length);
+        textHtml = `${textHtml.substring(0, matchIdx)}<mark>${match}</mark>${textHtml.substring(matchIdx + query.length)}`;
       }
 
-      // Badge (category / count)
       let badgeHtml = '';
       if (chip.category === 'ocr') {
-        badgeHtml = `<span class="vocab-chip-badge" title="${chip.count} OCR occurrences">${chip.count > 1 ? chip.count : 'OCR'}</span>`;
+        badgeHtml = `<span class="search-suggestion-badge">${chip.count > 1 ? `${chip.count} OCR` : 'OCR'}</span>`;
       } else if (chip.category === 'colour') {
-        badgeHtml = `<span class="vocab-chip-badge">Color</span>`;
+        badgeHtml = `<span class="search-suggestion-badge">Color</span>`;
+      } else {
+        badgeHtml = `<span class="search-suggestion-badge">Concept</span>`;
       }
 
-      chipEl.innerHTML = `
-        ${iconHtml}
-        <span class="vocab-chip-text">${textHtml}</span>
+      itemEl.innerHTML = `
+        <div class="search-suggestion-left">
+          ${iconHtml}
+          <span class="search-suggestion-text">${textHtml}</span>
+        </div>
         ${badgeHtml}
       `;
 
-      // 1-Click Search Trigger
-      chipEl.addEventListener('click', () => {
+      itemEl.addEventListener('mousedown', e => {
+        e.preventDefault();
         el.searchInput.value = chip.text;
-        track.querySelectorAll('.vocab-chip').forEach(c => c.classList.remove('active'));
-        chipEl.classList.add('active');
+        el.searchClearBtn.style.display = 'flex';
+        hideSearchSuggestions();
         performHybridSearch();
       });
 
-      track.appendChild(chipEl);
+      box.appendChild(itemEl);
     });
+
+    box.style.display = 'block';
   }
 
   // -------------------------------------------------------------
@@ -927,6 +935,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   el.drawerCloseBtn.addEventListener('click', () => {
     deselectItem();
+    const dock = document.getElementById('results-dock');
+    const dockHidden = !dock || dock.style.display === 'none';
+    if (state.activeSearch && dockHidden) {
+      clearSearch();
+    }
   });
 
   // -------------------------------------------------------------
@@ -1148,6 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // HYBRID SEARCH
   // -------------------------------------------------------------
   async function performHybridSearch() {
+    hideSearchSuggestions();
     const query = el.searchInput.value.trim();
     if (!query) {
       clearSearch();
@@ -1325,24 +1339,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
   el.searchInput.addEventListener('input', () => {
     const val = el.searchInput.value;
-    el.searchClearBtn.style.display = val ? 'block' : 'none';
+    el.searchClearBtn.style.display = val ? 'flex' : 'none';
     renderSmartVocabChips(val);
   });
 
   el.searchInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') performHybridSearch();
+    const box = el.searchSuggestions;
+    const items = box && box.style.display !== 'none'
+      ? Array.from(box.querySelectorAll('.search-suggestion-item'))
+      : [];
+
+    if (items.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      if (e.key === 'ArrowDown') {
+        activeSuggestionIdx = (activeSuggestionIdx + 1) % items.length;
+      } else {
+        activeSuggestionIdx = (activeSuggestionIdx - 1 + items.length) % items.length;
+      }
+      items.forEach((item, idx) => item.classList.toggle('active', idx === activeSuggestionIdx));
+      if (items[activeSuggestionIdx]) {
+        items[activeSuggestionIdx].scrollIntoView({ block: 'nearest' });
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      hideSearchSuggestions();
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      if (items.length && activeSuggestionIdx >= 0 && items[activeSuggestionIdx]) {
+        e.preventDefault();
+        el.searchInput.value = items[activeSuggestionIdx].dataset.term;
+      }
+      hideSearchSuggestions();
+      performHybridSearch();
+    }
   });
+
+  el.searchInput.addEventListener('blur', () => {
+    setTimeout(hideSearchSuggestions, 150);
+  });
+
   if (el.searchBtn) el.searchBtn.addEventListener('click', performHybridSearch);
   el.searchClearBtn.addEventListener('click', clearSearch);
-
-  if (el.smartVocabTrack) {
-    el.smartVocabTrack.addEventListener('wheel', e => {
-      if (e.deltaY !== 0) {
-        e.preventDefault();
-        el.smartVocabTrack.scrollLeft += e.deltaY;
-      }
-    }, { passive: false });
-  }
 
   // Manual Slider Adjustments
   function onSliderChange() {
@@ -2152,8 +2193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCloseResultsDock = document.getElementById('btn-close-results-dock');
   if (btnCloseResultsDock) {
     btnCloseResultsDock.addEventListener('click', () => {
-      const dock = document.getElementById('results-dock');
-      if (dock) dock.style.display = 'none';
+      clearSearch();
     });
   }
 

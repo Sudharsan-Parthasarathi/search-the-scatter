@@ -36,7 +36,7 @@ from pipeline import (
 )
 
 app = FastAPI(
-    title="ZeroText API",
+    title="Search the Scatter API",
     description="Multimodal Visual Galaxy Explorer & Semantic Search System",
     version="3.0.0",
 )
@@ -188,7 +188,7 @@ def browse_local_folder():
         root = tk.Tk()
         root.withdraw()
         root.attributes("-topmost", True)
-        selected_dir = filedialog.askdirectory(title="Select Folder to Index in ZeroText")
+        selected_dir = filedialog.askdirectory(title="Select Folder to Index in Search the Scatter")
         root.destroy()
         if selected_dir:
             return {"status": "ok", "directory": os.path.normpath(selected_dir)}
@@ -514,4 +514,4 @@ def serve_index():
     if index_file.exists():
         with open(index_file, "r", encoding="utf-8") as f:
             return f.read()
-    return "<h1>ZeroText Frontend Initializing...</h1>"
+    return "<h1>Search the Scatter Frontend Initializing...</h1>"

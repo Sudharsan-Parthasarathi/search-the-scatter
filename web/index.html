@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZeroText | Multimodal Visual Galaxy & Semantic Discovery Engine</title>
+  <title>Search the Scatter | Multimodal Visual Galaxy & Semantic Discovery Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">ZeroText</span>
+          <span class="brand-title">Search the Scatter</span>
           <span class="brand-version">3.0</span>
         </div>
       </div>
@@ -95,6 +95,10 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
           <span>Probe</span>
         </button>
+        <button class="btn btn-tool btn-tour-trigger" id="btn-start-tour" title="Launch Interactive Demo Tour">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+          <span>Tour</span>
+        </button>
       </div>
 
       <button class="btn btn-primary" id="btn-open-add" title="Add images or scan local directories">
@@ -108,10 +112,6 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
         </button>
         <div class="dropdown-popover" id="more-menu-pane">
-          <button class="dropdown-item" id="btn-start-tour">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span>Interactive Demo Tour</span>
-          </button>
           <button class="dropdown-item" id="btn-tour-benchmark">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span>System Benchmarks</span>
@@ -150,6 +150,7 @@
           <kbd>/</kbd>
         </div>
         <button id="search-clear-btn" class="search-clear-btn" title="Clear query" aria-label="Clear query">✕</button>
+        <div class="search-suggestions-dropdown" id="search-suggestions" style="display:none;" role="listbox" aria-label="Search suggestions"></div>
       </div>
 
       <div class="search-bar-actions">
@@ -213,16 +214,6 @@
         </div>
       </div>
 
-      <!-- In-Galaxy Smart Vocab Suggestions -->
-      <div class="options-card" id="smart-vocab-bar">
-        <div class="options-card-header">
-          <span class="options-card-title">Smart Vocab Discovery</span>
-          <span class="options-card-hint">Extracted from catalog OCR and concepts</span>
-        </div>
-        <div class="smart-vocab-track" id="smart-vocab-track">
-          <!-- Rendered dynamically -->
-        </div>
-      </div>
     </div>
 
     <!-- Active Query Insights Pill -->
@@ -524,7 +515,7 @@
       </div>
       <div class="modal-body">
         <p style="font-size:0.85rem;color:var(--text-muted)">
-          Draw a rough shape or outline below. ZeroText uses CLIP's visual encoder to map your sketch into semantic vector space and discover visually similar photographs.
+          Draw a rough shape or outline below. Search the Scatter uses CLIP's visual encoder to map your sketch into semantic vector space and discover visually similar photographs.
         </p>
 
         <!-- Canvas -->
@@ -613,7 +604,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title">
-          <span>➕</span> Add Images to ZeroText
+          <span>➕</span> Add Images to Search the Scatter
         </div>
         <button class="close-btn" id="close-add-btn">✕</button>
       </div>
@@ -642,7 +633,7 @@
         <!-- 2. Scan Directory -->
         <div id="body-scan-dir" style="display:none">
           <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">
-            Enter an absolute folder path on your computer. ZeroText will automatically crawl and index every image, extract CLIP embeddings, run RapidOCR, compute color palettes, and re-calculate the 2D/3D visual galaxy.
+            Enter an absolute folder path on your computer. Search the Scatter will automatically crawl and index every image, extract CLIP embeddings, run RapidOCR, compute color palettes, and re-calculate the 2D/3D visual galaxy.
           </p>
           <div class="dir-input-row" style="display:flex;gap:8px;align-items:center;">
             <input

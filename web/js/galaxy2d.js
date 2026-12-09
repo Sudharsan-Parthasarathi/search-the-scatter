@@ -16,6 +16,7 @@ class Galaxy2D {
 
     this.items = [];
     this.selectedItem = null;
+    this.hoveredItem = null;
 
     // View transform
     this.offsetX = 0;
@@ -28,6 +29,13 @@ class Galaxy2D {
     this.lastY = 0;
 
     this.points = [];
+    this.imageCache = new Map();
+    this.bgStars = Array.from({ length: 75 }, () => ({
+      rx: Math.random(),
+      ry: Math.random(),
+      r: 0.6 + Math.random() * 1.4,
+      a: 0.12 + Math.random() * 0.28,
+    }));
     this.init();
   }
 
@@ -78,10 +86,11 @@ class Galaxy2D {
 
     const w = this.width > 100 ? this.width : (window.innerWidth || 1000);
     const h = this.height > 100 ? this.height : (window.innerHeight || 800);
-    const margin = 100;
-    const scaleX = Math.max(8, (w - margin * 2) / spanX);
-    const scaleY = Math.max(8, (h - margin * 2) / spanY);
-    this.scale = Math.min(scaleX, scaleY, 70);
+    const marginX = Math.max(120, w * 0.16);
+    const marginY = Math.max(100, h * 0.16);
+    const scaleX = Math.max(8, (w - marginX * 2) / spanX);
+    const scaleY = Math.max(8, (h - marginY * 2) / spanY);
+    this.scale = Math.min(scaleX, scaleY, 220);
 
     const midX = (minX + maxX) / 2;
     const midY = (minY + maxY) / 2;
@@ -112,6 +121,24 @@ class Galaxy2D {
     this.render();
   }
 
+  getThumbnail(filename) {
+    if (!filename) return null;
+    if (this.imageCache.has(filename)) {
+      const entry = this.imageCache.get(filename);
+      return entry.loaded ? entry.img : null;
+    }
+    const img = new Image();
+    const entry = { img, loaded: false };
+    this.imageCache.set(filename, entry);
+    img.onload = () => {
+      entry.loaded = true;
+      this.render();
+    };
+    const relPath = `/api/image/${encodeURIComponent(filename)}`;
+    img.src = typeof window.zeroTextApiUrl === 'function' ? window.zeroTextApiUrl(relPath) : relPath;
+    return null;
+  }
+
   render() {
     const ctx = this.ctx;
     const w = this.width;
@@ -119,10 +146,18 @@ class Galaxy2D {
 
     ctx.clearRect(0, 0, w, h);
 
+    // Subtle ambient starfield dust
+    this.bgStars.forEach(s => {
+      ctx.fillStyle = `rgba(180, 220, 255, ${s.a})`;
+      ctx.beginPath();
+      ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     // Subtle background grid
-    ctx.strokeStyle = 'rgba(112, 225, 209, 0.04)';
+    ctx.strokeStyle = 'rgba(112, 225, 209, 0.035)';
     ctx.lineWidth = 1;
-    const gridSize = 40;
+    const gridSize = 48;
     for (let x = (this.offsetX % gridSize); x < w; x += gridSize) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
     }
@@ -154,13 +189,27 @@ class Galaxy2D {
       }
     });
 
-    // Draw cluster constellation lines & halos
-    Object.values(clusters).forEach(group => {
+    // Draw cluster constellation lines & dynamic nebula halos
+    Object.entries(clusters).forEach(([cId, group]) => {
       if (group.length < 2) return;
       const color = group[0].color;
 
-      ctx.strokeStyle = color + '22';
-      ctx.lineWidth = 1.5;
+      const avgX = group.reduce((acc, p) => acc + p.px, 0) / group.length;
+      const avgY = group.reduce((acc, p) => acc + p.py, 0) / group.length;
+      const maxSpread = Math.max(70, ...group.map(p => Math.hypot(p.px - avgX, p.py - avgY)));
+      const haloRadius = maxSpread + 45;
+
+      const grad = ctx.createRadialGradient(avgX, avgY, 8, avgX, avgY, haloRadius);
+      grad.addColorStop(0, color + '26');
+      grad.addColorStop(0.6, color + '0d');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(avgX, avgY, haloRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = color + '44';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       for (let i = 0; i < group.length; i++) {
         for (let j = i + 1; j < group.length; j++) {
@@ -169,56 +218,96 @@ class Galaxy2D {
         }
       }
       ctx.stroke();
-
-      const avgX = group.reduce((acc, p) => acc + p.px, 0) / group.length;
-      const avgY = group.reduce((acc, p) => acc + p.py, 0) / group.length;
-      const radius = 70;
-      const grad = ctx.createRadialGradient(avgX, avgY, 5, avgX, avgY, radius);
-      grad.addColorStop(0, color + '1a');
-      grad.addColorStop(1, 'transparent');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(avgX, avgY, radius, 0, Math.PI * 2);
-      ctx.fill();
     });
 
-    // Draw Image Nodes
-    this.points.forEach(p => {
+    // Draw Image Nodes (circular thumbnails with glowing cluster rings)
+    // Draw non-hovered first, hovered/selected last so they sit cleanly on top
+    const orderedPoints = [...this.points].sort((a, b) => {
+      const aPri = (this.hoveredItem?.filename === a.filename ? 2 : 0) + (this.selectedItem?.filename === a.filename ? 1 : 0);
+      const bPri = (this.hoveredItem?.filename === b.filename ? 2 : 0) + (this.selectedItem?.filename === b.filename ? 1 : 0);
+      return aPri - bPri;
+    });
+
+    orderedPoints.forEach(p => {
       const isSelected = this.selectedItem && this.selectedItem.filename === p.filename;
+      const isHovered = this.hoveredItem && this.hoveredItem.filename === p.filename;
       const score = p.final || 0;
       const isTopMatch = hasMatches && score > 0.4;
-      const isDimmed = hasMatches && score <= 0.15 && !isSelected;
+      const isDimmed = hasMatches && score <= 0.15 && !isSelected && !isHovered;
 
       const color = p.cluster_color || '#4cc9f0';
-      const radius = isSelected ? 15 : (isTopMatch ? 12 : 7);
+      const baseRadius = p.cluster === -1 ? 14 : 18;
+      const radius = isSelected ? 26 : (isHovered ? 24 : (isTopMatch ? 22 : baseRadius));
 
+      ctx.save();
       if (isDimmed) {
         ctx.globalAlpha = 0.22;
       }
 
-      // Outer glow for matches or selected
+      // Outer ambient glow
+      const glowMult = isSelected ? 2.1 : (isHovered ? 1.9 : (isTopMatch ? 1.8 : 1.45));
+      const glowGrad = ctx.createRadialGradient(p.px, p.py, radius * 0.6, p.px, p.py, radius * glowMult);
+      glowGrad.addColorStop(0, (isSelected ? '#70e1d1' : (isTopMatch ? '#ffd166' : color)) + '55');
+      glowGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = glowGrad;
       ctx.beginPath();
-      ctx.arc(p.px, p.py, radius * (isSelected ? 2.4 : (isTopMatch ? 2.0 : 1.6)), 0, Math.PI * 2);
-      ctx.fillStyle = isSelected ? 'rgba(112, 225, 209, 0.45)' : (isTopMatch ? 'rgba(255, 209, 102, 0.35)' : color + '22');
+      ctx.arc(p.px, p.py, radius * glowMult, 0, Math.PI * 2);
       ctx.fill();
 
-      // Node core
+      // Circular image thumbnail or fallback core
+      const thumb = this.getThumbnail(p.filename);
       ctx.beginPath();
       ctx.arc(p.px, p.py, radius, 0, Math.PI * 2);
-      ctx.fillStyle = isTopMatch ? '#ffd166' : color;
-      ctx.fill();
-      ctx.strokeStyle = isSelected ? '#70e1d1' : (isTopMatch ? '#ffffff' : 'rgba(255, 255, 255, 0.7)');
-      ctx.lineWidth = isSelected ? 3 : (isTopMatch ? 2 : 1);
+      if (thumb) {
+        ctx.save();
+        ctx.clip();
+        const iw = thumb.naturalWidth || thumb.width || 1;
+        const ih = thumb.naturalHeight || thumb.height || 1;
+        const coverScale = Math.max((radius * 2) / iw, (radius * 2) / ih);
+        const dw = iw * coverScale;
+        const dh = ih * coverScale;
+        ctx.drawImage(thumb, p.px - dw / 2, p.py - dh / 2, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = isTopMatch ? '#ffd166' : color;
+        ctx.fill();
+      }
+
+      // Crisp glowing border ring
+      ctx.beginPath();
+      ctx.arc(p.px, p.py, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = isSelected ? '#70e1d1' : (isHovered ? '#ffffff' : (isTopMatch ? '#ffd166' : color));
+      ctx.lineWidth = isSelected || isHovered ? 3 : (isTopMatch ? 2.5 : 2);
       ctx.stroke();
 
-      // Label & Match Badge
-      ctx.fillStyle = isSelected ? '#70e1d1' : (isTopMatch ? '#ffd166' : '#e2eaf5');
-      ctx.font = isSelected || isTopMatch ? 'bold 11px Segoe UI, sans-serif' : '10px Segoe UI, sans-serif';
-      ctx.textAlign = 'left';
-      const labelText = isTopMatch ? `${p.filename.split('.')[0]} (${Math.round(score * 100)}%)` : p.filename.split('.')[0];
-      ctx.fillText(labelText, p.px + radius + 6, p.py + 4);
+      // Sleek pill filename badge ONLY while hovering
+      if (isHovered) {
+        const labelText = isTopMatch
+          ? `${p.filename.split('.')[0]} (${Math.round(score * 100)}%)`
+          : p.filename.split('.')[0];
+        ctx.font = '600 11px Inter, Segoe UI, sans-serif';
+        const textWidth = ctx.measureText(labelText).width;
+        const padX = 9;
+        const boxW = textWidth + padX * 2;
+        const boxH = 22;
+        const boxX = p.px + radius + 10;
+        const boxY = p.py - boxH / 2;
 
-      ctx.globalAlpha = 1.0;
+        ctx.fillStyle = 'rgba(10, 15, 30, 0.92)';
+        ctx.strokeStyle = isSelected ? '#70e1d1' : color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, boxX + padX, p.py + 0.5);
+      }
+
+      ctx.restore();
     });
 
     // Render 2D Test Probe if active
@@ -358,6 +447,10 @@ class Galaxy2D {
     });
 
     this.canvas.addEventListener('mouseleave', () => {
+      if (this.hoveredItem) {
+        this.hoveredItem = null;
+        this.render();
+      }
       if (this.options.onHover) {
         this.options.onHover(null, 0, 0);
       }
@@ -379,6 +472,13 @@ class Galaxy2D {
         closestDist = dist2;
         hit = p;
       }
+    }
+
+    const prevFilename = this.hoveredItem ? this.hoveredItem.filename : null;
+    const nextFilename = hit ? hit.filename : null;
+    if (prevFilename !== nextFilename) {
+      this.hoveredItem = hit;
+      this.render();
     }
 
     if (this.options.onHover) {

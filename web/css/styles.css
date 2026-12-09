@@ -474,6 +474,77 @@ button, input, select, textarea {
   position: relative;
 }
 
+/* Live Typing Autocomplete Suggestions Dropdown */
+.search-suggestions-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -12px;
+  right: 0;
+  background: rgba(10, 16, 32, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg), 0 12px 36px rgba(0, 0, 0, 0.65);
+  padding: 6px;
+  max-height: 270px;
+  overflow-y: auto;
+  z-index: 250;
+  pointer-events: auto;
+}
+
+.search-suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.search-suggestion-item:hover,
+.search-suggestion-item.active {
+  background: rgba(0, 245, 212, 0.12);
+  color: #ffffff;
+}
+
+.search-suggestion-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.search-suggestion-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-suggestion-text mark {
+  background: rgba(0, 245, 212, 0.22);
+  color: #00f5d4;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+
+.search-suggestion-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
 .search-lead-icon {
   color: var(--accent-cyan);
   display: flex;
@@ -1506,6 +1577,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .inspector-title {
@@ -1544,6 +1616,8 @@ button, input, select, textarea {
   position: relative;
   width: 100%;
   height: 220px;
+  min-height: 220px;
+  flex-shrink: 0;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: #000;
